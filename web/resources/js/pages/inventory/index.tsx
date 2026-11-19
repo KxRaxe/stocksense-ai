@@ -1,9 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
+import ProductDrawer from '@/components/catalog/product-drawer';
 import ListFilters from '@/components/catalog/list-filters';
 import StockStatusBadge from '@/components/catalog/stock-status-badge';
 import Heading from '@/components/heading';
 import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
+import { StatTile } from '@/components/ui/stat-tile';
 import {
     Table,
     TableBody,
@@ -12,16 +14,25 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatNumber } from '@/lib/format';
+import { openOnPlainClick, useDrawerParam } from '@/hooks/use-drawer-param';
+import { formatMoney, formatNumber } from '@/lib/format';
 import { tabHref } from '@/lib/utils';
 import { index } from '@/routes/inventory';
 import { show } from '@/routes/products';
-import type { Option, Paginated, StockRow } from '@/types';
+import type {
+    InventoryStats,
+    Option,
+    Paginated,
+    ProductDrawer as DrawerData,
+    StockRow,
+} from '@/types';
 
 type Props = {
     products: Paginated<StockRow>;
     filters: { search: string; category: number | null; stock: string };
     categories: Option[];
+    stats: InventoryStats;
+    selected?: DrawerData | null;
 };
 
 const stockTabs = [
@@ -35,16 +46,43 @@ export default function InventoryIndex({
     products,
     filters,
     categories,
+    stats,
+    selected,
 }: Props) {
+    const { openId, open, close } = useDrawerParam(
+        'product',
+        selected !== undefined,
+    );
+    // A stale `selected` from a previously opened product must not flash.
+    const drawerData = selected?.product.id === openId ? selected : null;
+
     return (
         <>
             <Head title="Inventory" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading
                     title="Inventory"
                     description="What is on hand for every active product. Open a product to record a delivery or a stock count."
                 />
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <StatTile
+                        label="Inventory value"
+                        value={formatMoney(stats.value)}
+                        testId="kpi-value"
+                    />
+                    <StatTile
+                        label="Need restocking"
+                        value={formatNumber(stats.at_risk)}
+                        testId="kpi-at-risk"
+                    />
+                    <StatTile
+                        label="On order"
+                        value={formatNumber(stats.on_order)}
+                        testId="kpi-on-order"
+                    />
+                </div>
 
                 <LinkTabs
                     label="Stock level"
@@ -102,6 +140,9 @@ export default function InventoryIndex({
                                     <TableCell className="pl-4">
                                         <Link
                                             href={show(product.id)}
+                                            onClick={openOnPlainClick(() =>
+                                                open(product.id),
+                                            )}
                                             className="font-medium underline-offset-4 hover:underline"
                                         >
                                             {product.name}
@@ -145,6 +186,12 @@ export default function InventoryIndex({
 
                 <Pagination paginator={products} />
             </div>
+
+            <ProductDrawer
+                data={drawerData}
+                open={openId !== null}
+                onClose={close}
+            />
         </>
     );
 }

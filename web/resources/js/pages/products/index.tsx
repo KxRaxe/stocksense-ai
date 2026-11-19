@@ -1,11 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
 import { FileUp, Plus, X } from 'lucide-react';
+import ProductDrawer from '@/components/catalog/product-drawer';
 import ListFilters from '@/components/catalog/list-filters';
 import Heading from '@/components/heading';
 import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StatTile } from '@/components/ui/stat-tile';
 import {
     Table,
     TableBody,
@@ -14,11 +16,18 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatMoney } from '@/lib/format';
+import { openOnPlainClick, useDrawerParam } from '@/hooks/use-drawer-param';
+import { formatMoney, formatNumber } from '@/lib/format';
 import { tabHref } from '@/lib/utils';
 import { create, index, show } from '@/routes/products';
 import { create as importCreate } from '@/routes/products/imports';
-import type { Option, Paginated, ProductRow } from '@/types';
+import type {
+    Option,
+    Paginated,
+    ProductDrawer as DrawerData,
+    ProductRow,
+    ProductStats,
+} from '@/types';
 
 type Props = {
     products: Paginated<ProductRow>;
@@ -29,6 +38,8 @@ type Props = {
         import: number | null;
     };
     categories: Option[];
+    stats: ProductStats;
+    selected?: DrawerData | null;
     can: { manage: boolean };
 };
 
@@ -42,38 +53,65 @@ export default function ProductsIndex({
     products,
     filters,
     categories,
+    stats,
+    selected,
     can,
 }: Props) {
+    const { openId, open, close } = useDrawerParam(
+        'product',
+        selected !== undefined,
+    );
+    // A stale `selected` from a previously opened product must not flash.
+    const drawerData = selected?.product.id === openId ? selected : null;
+
     return (
         <>
             <Head title="Products" />
 
-            <div className="space-y-6 p-4">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        title="Products"
-                        description="Everything you sell. Open a product to see its stock history."
+            <div className="space-y-6">
+                <Heading
+                    title="Products"
+                    description="Everything you sell. Open a product to see its stock history."
+                    actions={
+                        can.manage ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    asChild
+                                    data-test="import-products-button"
+                                >
+                                    <Link href={importCreate()}>
+                                        <FileUp />
+                                        Import from a file
+                                    </Link>
+                                </Button>
+                                <Button asChild data-test="new-product-button">
+                                    <Link href={create()}>
+                                        <Plus />
+                                        New product
+                                    </Link>
+                                </Button>
+                            </div>
+                        ) : undefined
+                    }
+                />
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <StatTile
+                        label="Active products"
+                        value={formatNumber(stats.active)}
+                        testId="kpi-active"
                     />
-                    {can.manage && (
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                variant="outline"
-                                asChild
-                                data-test="import-products-button"
-                            >
-                                <Link href={importCreate()}>
-                                    <FileUp />
-                                    Import from a file
-                                </Link>
-                            </Button>
-                            <Button asChild data-test="new-product-button">
-                                <Link href={create()}>
-                                    <Plus />
-                                    New product
-                                </Link>
-                            </Button>
-                        </div>
-                    )}
+                    <StatTile
+                        label="Archived"
+                        value={formatNumber(stats.archived)}
+                        testId="kpi-archived"
+                    />
+                    <StatTile
+                        label="Categories"
+                        value={formatNumber(stats.categories)}
+                        testId="kpi-categories"
+                    />
                 </div>
 
                 <LinkTabs
@@ -144,6 +182,9 @@ export default function ProductsIndex({
                                     <TableCell className="font-medium">
                                         <Link
                                             href={show(product.id)}
+                                            onClick={openOnPlainClick(() =>
+                                                open(product.id),
+                                            )}
                                             className="underline-offset-4 hover:underline"
                                         >
                                             {product.name}
@@ -177,6 +218,12 @@ export default function ProductsIndex({
 
                 <Pagination paginator={products} />
             </div>
+
+            <ProductDrawer
+                data={drawerData}
+                open={openId !== null}
+                onClose={close}
+            />
         </>
     );
 }

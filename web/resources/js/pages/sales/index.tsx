@@ -8,6 +8,7 @@ import Pagination from '@/components/pagination';
 import SalesFilters from '@/components/sales/sales-filters';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StatTile } from '@/components/ui/stat-tile';
 import {
     Table,
     TableBody,
@@ -51,7 +52,7 @@ export default function SalesIndex({ sales, filters, totals, can }: Props) {
         <>
             <Head title="Sales" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Sales"
@@ -82,15 +83,26 @@ export default function SalesIndex({ sales, filters, totals, can }: Props) {
 
                 <SalesFilters url={index().url} filters={filters} />
 
-                <p
-                    className="text-sm text-muted-foreground"
+                <div
+                    className="grid gap-3 sm:grid-cols-3"
                     data-test="sales-totals"
                 >
-                    {formatNumber(totals.lines)}{' '}
-                    {totals.lines === 1 ? 'line' : 'lines'} ·{' '}
-                    {formatNumber(totals.units)} units ·{' '}
-                    {formatMoney(totals.revenue)}
-                </p>
+                    <StatTile
+                        label="Revenue"
+                        value={formatMoney(totals.revenue)}
+                        testId="kpi-revenue"
+                    />
+                    <StatTile
+                        label="Units"
+                        value={formatNumber(totals.units)}
+                        testId="kpi-units"
+                    />
+                    <StatTile
+                        label={totals.lines === 1 ? 'Line' : 'Lines'}
+                        value={formatNumber(totals.lines)}
+                        testId="kpi-lines"
+                    />
+                </div>
 
                 <div className="rounded-lg border bg-card">
                     <Table>
