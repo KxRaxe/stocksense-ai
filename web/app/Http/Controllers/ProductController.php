@@ -65,6 +65,11 @@ class ProductController extends Controller
             'products' => $products,
             'filters' => $filters,
             'categories' => $this->categoryOptions(),
+            'stats' => [
+                'active' => Product::query()->where('is_active', true)->count(),
+                'archived' => Product::query()->where('is_active', false)->count(),
+                'categories' => Category::query()->count(),
+            ],
             'can' => [
                 'manage' => $request->user()->hasPermissionTo(Permission::ManageCatalog),
             ],

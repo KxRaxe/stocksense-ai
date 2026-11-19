@@ -2,8 +2,10 @@
 
 use App\Enums\StockMovementType;
 use App\Models\Category;
+use App\Models\InventoryLevel;
 use App\Models\Location;
 use App\Models\Product;
+use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\Inventory\StockService;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -75,3 +77,32 @@ it('lets every role open it', function (string $role) {
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('inventory/index')->where('can.adjust', true));
 })->with(['owner', 'manager', 'inventoryStaff']);
+
+it('gives the inventory page stock stats, whatever the filters', function () {
+    StockMovement::query()->delete();
+    InventoryLevel::query()->delete();
+    Product::query()->delete();
+
+    $stock = app(StockService::class);
+    $fine = Product::factory()->reorderAt(5)->create(['unit_cost' => '2.50']);
+    $short = Product::factory()->reorderAt(5)->create(['unit_cost' => '1.00']);
+    Product::factory()->archived()->create(['unit_cost' => '100.00']);
+    $stock->openingStock($fine, 10);
+    $stock->openingStock($short, 4);
+    $stock->addOnOrder($short, 6);
+
+    $assert = fn ($page) => $page->where('stats.value', 29)->where('stats.at_risk', 1)->where('stats.on_order', 6);
+
+    $this->actingAs($this->user)->get(route('inventory.index'))->assertInertia($assert);
+    $this->actingAs($this->user)->get(route('inventory.index', ['stock' => 'ok', 'search' => 'zzz']))->assertInertia($assert);
+});
+
+it('shows zero stats on an empty catalogue', function () {
+    StockMovement::query()->delete();
+    InventoryLevel::query()->delete();
+    Product::query()->delete();
+
+    $this->actingAs($this->user)
+        ->get(route('inventory.index'))
+        ->assertInertia(fn ($page) => $page->where('stats.value', 0)->where('stats.at_risk', 0)->where('stats.on_order', 0));
+});

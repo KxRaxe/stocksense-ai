@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\Inventory\LocationContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,9 +63,36 @@ class InventoryController extends Controller
                 ->get(['id', 'name'])
                 ->map(fn (Category $category) => ['id' => $category->id, 'name' => $category->name])
                 ->all(),
+            'stats' => $this->stats($locationId),
             'can' => [
                 'adjust' => $request->user()->hasPermissionTo(Permission::AdjustStock),
             ],
         ]);
+    }
+
+    /**
+     * Stock-wide figures for the active catalogue at a location; filters never touch them.
+     *
+     * @return array{value: float, at_risk: int, on_order: int}
+     */
+    private function stats(int $locationId): array
+    {
+        $totals = DB::table('inventory_levels')
+            ->join('products', 'products.id', '=', 'inventory_levels.product_id')
+            ->where('products.is_active', true)
+            ->where('inventory_levels.location_id', $locationId)
+            ->selectRaw('coalesce(sum(products.unit_cost * inventory_levels.on_hand), 0) as value, coalesce(sum(inventory_levels.on_order), 0) as on_order')
+            ->first();
+
+        $atRisk = fn (StockStatus $status) => Product::query()
+            ->where('products.is_active', true)
+            ->inStockStatus($status, $locationId)
+            ->count();
+
+        return [
+            'value' => (float) $totals->value,
+            'at_risk' => $atRisk(StockStatus::OutOfStock) + $atRisk(StockStatus::Low),
+            'on_order' => (int) $totals->on_order,
+        ];
     }
 }

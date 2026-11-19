@@ -250,6 +250,22 @@ describe('the list', function () {
                 ->where('products.total', 23)
                 ->where('products.last_page', 2));
     });
+    it('gives the products page catalogue stats, whatever the filters', function () {
+        $stats = fn ($page) => $page->where('stats.active', 3)->where('stats.archived', 1)->where('stats.categories', 2);
+
+        $this->actingAs($this->manager)->get(route('products.index'))->assertInertia($stats);
+        $this->actingAs($this->manager)
+            ->get(route('products.index', ['search' => 'wire', 'status' => 'archived', 'category' => $this->category->id]))
+            ->assertInertia($stats);
+    });
+});
+
+it('shows zero stats on an empty catalogue', function () {
+    $this->category->delete();
+
+    $this->actingAs($this->manager)
+        ->get(route('products.index'))
+        ->assertInertia(fn ($page) => $page->where('stats.active', 0)->where('stats.archived', 0)->where('stats.categories', 0));
 });
 
 describe('the product page', function () {
