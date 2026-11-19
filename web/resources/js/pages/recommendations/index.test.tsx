@@ -367,7 +367,7 @@ describe('Recommendations page', () => {
                     counts: {
                         critical: 3,
                         low: 12,
-                        watch: 0,
+                        watch: 5,
                         overstock: 1204,
                         ordered: 7,
                     },
@@ -377,6 +377,10 @@ describe('Recommendations page', () => {
 
         expect(screen.getByTestId('kpi-critical').textContent).toBe('3');
         expect(screen.getByTestId('kpi-low').textContent).toBe('12');
+        expect(screen.getByTestId('kpi-watch').textContent).toBe('5');
+        expect(screen.getByTestId('count-watch').getAttribute('href')).toBe(
+            '/recommendations?risk=watch',
+        );
         expect(screen.getByTestId('kpi-overstock').textContent).toBe('1,204');
         expect(screen.getByTestId('kpi-ordered').textContent).toBe('7');
         expect(screen.getByTestId('count-critical').getAttribute('href')).toBe(

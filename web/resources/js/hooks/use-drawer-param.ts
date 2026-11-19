@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 type DrawerParam<T> = {
     openId: number | null;
@@ -54,13 +54,19 @@ export function useDrawerParam<T>(
         visit(rest, replace);
     };
 
+    // Fetch `selected` whenever it is missing for the open id (a deep link, or a
+    // redirect after a decision), once per time it goes missing.
+    const requested = useRef<number | null>(null);
+
     useEffect(() => {
-        if (openId !== null && selected === undefined) {
+        if (selected !== undefined) {
+            requested.current = null;
+        } else if (openId !== null && requested.current !== openId) {
+            requested.current = openId;
             open(openId);
         }
-        // Once, on mount.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [openId, selected]);
 
     useEffect(() => {
         if (openId !== null && selected === null) {

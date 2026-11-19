@@ -73,7 +73,7 @@ function Basis({ forecast }: { forecast: ForecastBasis }) {
 }
 
 function kpiCards(filters: Filters) {
-    const risk = (key: 'critical' | 'low', label: string) => ({
+    const risk = (key: 'critical' | 'low' | 'watch', label: string) => ({
         key,
         label,
         hint: riskStyles[key].meaning,
@@ -84,6 +84,7 @@ function kpiCards(filters: Filters) {
     return [
         risk('critical', 'Critical'),
         risk('low', 'Low'),
+        risk('watch', 'Watch'),
         {
             key: 'overstock' as const,
             label: 'Overstock',
@@ -178,7 +179,7 @@ export default function RecommendationsIndex({
                     <>
                         <Basis forecast={forecast} />
 
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                             {kpis.map((kpi) => (
                                 <Link
                                     key={kpi.key}

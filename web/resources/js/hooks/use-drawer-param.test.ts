@@ -122,4 +122,34 @@ describe('useDrawerParam', () => {
 
         expect(result.current.drawer).toEqual({ open: true, data: row });
     });
+
+    it('refetches once when selected goes missing for the same id', () => {
+        window.history.replaceState({}, '', '/products?product=5');
+        const { rerender } = renderHook(
+            ({ selected }: { selected: ReturnType<typeof sel> | undefined }) =>
+                useDrawerParam('product', selected),
+            {
+                initialProps: {
+                    selected: sel(5) as ReturnType<typeof sel> | undefined,
+                },
+            },
+        );
+
+        expect(get).not.toHaveBeenCalled();
+
+        rerender({ selected: undefined });
+        rerender({ selected: undefined });
+
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(get).toHaveBeenCalledWith(
+            '/products',
+            { product: 5 },
+            expect.objectContaining(opts),
+        );
+
+        rerender({ selected: sel(5) });
+        rerender({ selected: undefined });
+
+        expect(get).toHaveBeenCalledTimes(2);
+    });
 });
