@@ -18,15 +18,14 @@ import {
 } from '@/components/ui/sidebar';
 import { useCan } from '@/hooks/use-can';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useIsMac } from '@/hooks/use-is-mac';
 import { visibleNavItems } from '@/lib/navigation';
 import { dashboard } from '@/routes';
 import { edit } from '@/routes/profile';
 
-const isMac =
-    typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
-
 export function AppSidebar() {
     const can = useCan();
+    const isMac = useIsMac();
     const { isCurrentUrl } = useCurrentUrl();
 
     const visibleItems = visibleNavItems(mainNavItems, can);
