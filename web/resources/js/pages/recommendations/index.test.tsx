@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RecommendationsIndex from '@/pages/recommendations/index';
 import { makeRecommendation, noFilters } from '@/test/replenishment';
 import type { RecommendationsProps } from '@/types';
@@ -86,6 +86,7 @@ const empty = {
 };
 
 describe('Recommendations page', () => {
+    beforeEach(() => window.history.replaceState({}, '', '/recommendations'));
     afterEach(() => vi.clearAllMocks());
 
     it('says there is nothing to go on before the first forecast, and where to get one', () => {
@@ -107,12 +108,118 @@ describe('Recommendations page', () => {
         expect(screen.queryByTestId('refresh-button')).toBeNull();
     });
 
-    it('lists the recommendations, each with its own card', () => {
+    it('lists the recommendations as compact rows', () => {
         render(<RecommendationsIndex {...props()} />);
 
-        expect(screen.getByTestId('recommendation-1')).toBeTruthy();
+        const row = screen.getByTestId('recommendation-1');
+
+        expect(row.tagName).toBe('TR');
+        expect(row.textContent).toContain('Nails');
+        expect(row.textContent).toContain('Critical');
+        expect(row.textContent).toContain('130 pc');
+        expect(row.textContent).toContain('Pending');
         expect(screen.getByTestId('recommendation-2')).toBeTruthy();
         expect(screen.getByText('Cement')).toBeTruthy();
+        // The detail lives in the drawer, not the list.
+        expect(screen.queryByTestId('explanation')).toBeNull();
+        expect(screen.queryByTestId('accept-button')).toBeNull();
+    });
+
+    it('opens the drawer from a row, keeping the link meaningful', async () => {
+        render(<RecommendationsIndex {...props()} />);
+
+        const link = screen.getByRole('link', { name: 'Cement' });
+
+        expect(link.getAttribute('href')).toBe(
+            '/recommendations?recommendation=2',
+        );
+
+        await userEvent.setup().click(link);
+
+        expect(inertia.get).toHaveBeenCalledWith(
+            '/recommendations',
+            { recommendation: 2 },
+            expect.objectContaining({ only: ['selected'] }),
+        );
+    });
+
+    it('shows the reasoning and the decision buttons in the drawer', () => {
+        window.history.replaceState(
+            {},
+            '',
+            '/recommendations?recommendation=1',
+        );
+        render(
+            <RecommendationsIndex
+                {...props({ selected: makeRecommendation({ id: 1 }) })}
+            />,
+        );
+
+        const drawer = screen.getByTestId('recommendation-drawer');
+
+        expect(within(drawer).getByTestId('explanation').textContent).toContain(
+            'Order 130 now',
+        );
+        expect(within(drawer).getByTestId('accept-button')).toBeTruthy();
+    });
+
+    it('lets a decider start a decision from the drawer', async () => {
+        window.history.replaceState(
+            {},
+            '',
+            '/recommendations?recommendation=1',
+        );
+        render(
+            <RecommendationsIndex
+                {...props({ selected: makeRecommendation({ id: 1 }) })}
+            />,
+        );
+
+        await userEvent
+            .setup()
+            .click(
+                within(screen.getByTestId('recommendation-drawer')).getByTestId(
+                    'accept-button',
+                ),
+            );
+
+        expect(screen.getByTestId('confirm-decision-button')).toBeTruthy();
+    });
+
+    it('has no decision buttons in the drawer for someone who cannot decide', () => {
+        window.history.replaceState(
+            {},
+            '',
+            '/recommendations?recommendation=1',
+        );
+        render(
+            <RecommendationsIndex
+                {...props({
+                    can: { decide: false },
+                    selected: makeRecommendation({ id: 1 }),
+                })}
+            />,
+        );
+
+        const drawer = screen.getByTestId('recommendation-drawer');
+
+        expect(within(drawer).getByTestId('explanation')).toBeTruthy();
+        expect(within(drawer).queryByTestId('accept-button')).toBeNull();
+    });
+
+    it('asks for the selected row once on a deep link', () => {
+        window.history.replaceState(
+            {},
+            '',
+            '/recommendations?recommendation=2',
+        );
+        render(<RecommendationsIndex {...props()} />);
+
+        expect(inertia.get).toHaveBeenCalledWith(
+            '/recommendations',
+            { recommendation: 2 },
+            expect.objectContaining({ only: ['selected'] }),
+        );
     });
 
     it('says which forecast the advice is based on', () => {
@@ -253,10 +360,77 @@ describe('Recommendations page', () => {
         ).toBe('false');
     });
 
-    it('shows the counts and how to read the numbers', () => {
+    it('shows the counts as tiles that narrow the list', () => {
+        render(
+            <RecommendationsIndex
+                {...props({
+                    counts: {
+                        critical: 3,
+                        low: 12,
+                        watch: 0,
+                        overstock: 1204,
+                        ordered: 7,
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByTestId('kpi-critical').textContent).toBe('3');
+        expect(screen.getByTestId('kpi-low').textContent).toBe('12');
+        expect(screen.getByTestId('kpi-overstock').textContent).toBe('1,204');
+        expect(screen.getByTestId('kpi-ordered').textContent).toBe('7');
+        expect(screen.getByTestId('count-critical').getAttribute('href')).toBe(
+            '/recommendations?risk=critical',
+        );
+        expect(screen.getByTestId('count-low').getAttribute('href')).toBe(
+            '/recommendations?risk=low',
+        );
+        expect(screen.getByTestId('count-overstock').getAttribute('href')).toBe(
+            '/recommendations?view=overstock',
+        );
+        expect(screen.getByTestId('count-ordered').getAttribute('href')).toBe(
+            '/recommendations?view=decided',
+        );
+    });
+
+    it('marks the tile the list is narrowed to', () => {
+        const { unmount } = render(
+            <RecommendationsIndex
+                {...props({ filters: { ...noFilters, risk: 'low' } })}
+            />,
+        );
+
+        expect(
+            screen.getByTestId('count-low').getAttribute('aria-current'),
+        ).toBe('true');
+        expect(
+            screen.getByTestId('count-critical').getAttribute('aria-current'),
+        ).toBeNull();
+
+        unmount();
+        render(
+            <RecommendationsIndex
+                {...props({
+                    filters: {
+                        ...noFilters,
+                        view: 'decided',
+                        risk: 'critical',
+                    },
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByTestId('count-ordered').getAttribute('aria-current'),
+        ).toBe('true');
+        expect(
+            screen.getByTestId('count-critical').getAttribute('aria-current'),
+        ).toBeNull();
+    });
+
+    it('explains how to read the numbers', () => {
         render(<RecommendationsIndex {...props()} />);
 
-        expect(screen.getByTestId('count-critical').textContent).toContain('1');
         expect(
             screen.getByText(
                 /Reorder point is the stock level at which to order/,

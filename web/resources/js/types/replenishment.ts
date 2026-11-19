@@ -98,6 +98,8 @@ export type RecommendationsProps = {
     categories: Option[];
     forecast: ForecastBasis | null;
     can: { decide: boolean };
+    /** The row for the open drawer; only on a partial reload. */
+    selected?: RecommendationRow | null;
 };
 
 /** What a person can do to a recommendation. */

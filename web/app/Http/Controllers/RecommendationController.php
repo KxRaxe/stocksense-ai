@@ -64,6 +64,15 @@ class RecommendationController extends Controller
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'forecast' => $this->forecast(),
             'can' => ['decide' => (bool) $request->user()?->can('recommendations.decide')],
+            // Only on a partial reload, for the drawer: `?recommendation={id}`.
+            'selected' => Inertia::optional(function () use ($request) {
+                $id = $request->integer('recommendation') ?: null;
+                $recommendation = $id === null ? null : Recommendation::query()
+                    ->with(['product:id,sku,name,unit,category_id,moq,pack_size', 'product.category:id,name', 'decider:id,name'])
+                    ->find($id);
+
+                return $recommendation === null ? null : $this->present($recommendation);
+            }),
         ]);
     }
 

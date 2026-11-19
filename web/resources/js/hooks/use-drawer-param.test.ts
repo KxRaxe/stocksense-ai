@@ -108,4 +108,18 @@ describe('useDrawerParam', () => {
 
         expect(result.current.drawer).toEqual({ open: true, data: sel(5) });
     });
+
+    it('matches selected by a custom idOf', () => {
+        window.history.replaceState(
+            {},
+            '',
+            '/recommendations?recommendation=9',
+        );
+        const row = { id: 9, product: { id: 1 } };
+        const { result } = renderHook(() =>
+            useDrawerParam('recommendation', row, (r) => r.id),
+        );
+
+        expect(result.current.drawer).toEqual({ open: true, data: row });
+    });
 });

@@ -3,10 +3,23 @@ import { ClipboardCheck, RefreshCw, TriangleAlert } from 'lucide-react';
 import Heading from '@/components/heading';
 import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
-import RecommendationCard from '@/components/recommendations/recommendation-card';
+import RecommendationDrawer from '@/components/recommendations/recommendation-drawer';
 import RecommendationFilters from '@/components/recommendations/recommendation-filters';
-import RecommendationSummary from '@/components/recommendations/recommendation-summary';
+import RiskBadge from '@/components/recommendations/risk-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StatTile } from '@/components/ui/stat-tile';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { openOnPlainClick, useDrawerParam } from '@/hooks/use-drawer-param';
+import { formatNumber } from '@/lib/format';
+import { riskStyles } from '@/lib/replenishment';
 import { index as forecastsIndex } from '@/routes/forecasts';
 import { index, refresh } from '@/routes/recommendations';
 import type {
@@ -59,6 +72,35 @@ function Basis({ forecast }: { forecast: ForecastBasis }) {
     );
 }
 
+function kpiCards(filters: Filters) {
+    const risk = (key: 'critical' | 'low', label: string) => ({
+        key,
+        label,
+        hint: riskStyles[key].meaning,
+        href: index({ query: { risk: key } }).url,
+        active: filters.view === 'todo' && filters.risk === key,
+    });
+
+    return [
+        risk('critical', 'Critical'),
+        risk('low', 'Low'),
+        {
+            key: 'overstock' as const,
+            label: 'Overstock',
+            hint: riskStyles.overstock.meaning,
+            href: index({ query: { view: 'overstock' } }).url,
+            active: filters.view === 'overstock',
+        },
+        {
+            key: 'ordered' as const,
+            label: 'On order',
+            hint: 'Accepted and waiting to arrive',
+            href: index({ query: { view: 'decided' } }).url,
+            active: filters.view === 'decided',
+        },
+    ];
+}
+
 function hasFilter(filters: Filters): boolean {
     return (
         filters.risk !== '' ||
@@ -73,13 +115,21 @@ export default function RecommendationsIndex({
     filters,
     categories,
     forecast,
+    selected,
     can,
 }: RecommendationsProps) {
+    const kpis = kpiCards(filters);
+    const { open, close, drawer } = useDrawerParam(
+        'recommendation',
+        selected,
+        (row) => row.id,
+    );
+
     return (
         <>
             <Head title="Recommendations" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Recommendations"
@@ -128,10 +178,31 @@ export default function RecommendationsIndex({
                     <>
                         <Basis forecast={forecast} />
 
-                        <RecommendationSummary
-                            counts={counts}
-                            filters={filters}
-                        />
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            {kpis.map((kpi) => (
+                                <Link
+                                    key={kpi.key}
+                                    href={kpi.href}
+                                    preserveScroll
+                                    title={kpi.hint}
+                                    aria-current={
+                                        kpi.active ? 'true' : undefined
+                                    }
+                                    data-test={`count-${kpi.key}`}
+                                >
+                                    <StatTile
+                                        label={kpi.label}
+                                        value={formatNumber(counts[kpi.key])}
+                                        testId={`kpi-${kpi.key}`}
+                                        className={
+                                            kpi.active
+                                                ? 'border-foreground/40'
+                                                : 'hover:bg-accent/20'
+                                        }
+                                    />
+                                </Link>
+                            ))}
+                        </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <LinkTabs
@@ -163,16 +234,77 @@ export default function RecommendationsIndex({
                             </p>
                         ) : (
                             <div
-                                className="space-y-4"
+                                className="rounded-lg border bg-card"
                                 data-test="recommendation-list"
                             >
-                                {recommendations.data.map((row) => (
-                                    <RecommendationCard
-                                        key={row.id}
-                                        row={row}
-                                        canDecide={can.decide}
-                                    />
-                                ))}
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="pl-4">
+                                                Product
+                                            </TableHead>
+                                            <TableHead>Risk</TableHead>
+                                            <TableHead className="text-right">
+                                                Suggested
+                                            </TableHead>
+                                            <TableHead className="pr-4">
+                                                Status
+                                            </TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {recommendations.data.map((row) => (
+                                            <TableRow
+                                                key={row.id}
+                                                data-test={`recommendation-${row.id}`}
+                                            >
+                                                <TableCell className="pl-4 font-medium">
+                                                    <Link
+                                                        href={index({
+                                                            query: {
+                                                                recommendation:
+                                                                    row.id,
+                                                            },
+                                                        })}
+                                                        onClick={openOnPlainClick(
+                                                            () => open(row.id),
+                                                        )}
+                                                        className="underline-offset-4 hover:underline"
+                                                    >
+                                                        {row.product.name}
+                                                    </Link>
+                                                    <div className="font-mono text-xs font-normal text-muted-foreground">
+                                                        {row.product.sku}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <RiskBadge
+                                                        risk={row.risk}
+                                                        label={row.risk_label}
+                                                    />
+                                                </TableCell>
+                                                <TableCell
+                                                    className="text-right tabular-nums"
+                                                    data-test="suggested-qty"
+                                                >
+                                                    {formatNumber(
+                                                        row.final_qty ??
+                                                            row.recommended_qty,
+                                                    )}{' '}
+                                                    {row.product.unit}
+                                                </TableCell>
+                                                <TableCell className="pr-4">
+                                                    <Badge
+                                                        variant="secondary"
+                                                        data-test="status-badge"
+                                                    >
+                                                        {row.status_label}
+                                                    </Badge>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
                             </div>
                         )}
 
@@ -188,6 +320,13 @@ export default function RecommendationsIndex({
                     </>
                 )}
             </div>
+
+            <RecommendationDrawer
+                data={drawer.data}
+                open={drawer.open}
+                canDecide={can.decide}
+                onClose={close}
+            />
         </>
     );
 }

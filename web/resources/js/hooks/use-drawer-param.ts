@@ -1,6 +1,13 @@
 import { router } from '@inertiajs/react';
 import { useEffect } from 'react';
 
+type DrawerParam<T> = {
+    openId: number | null;
+    open: (id: number) => void;
+    close: () => void;
+    drawer: { open: boolean; data: T | null };
+};
+
 const readQuery = (): Record<string, string> =>
     typeof window === 'undefined'
         ? {}
@@ -16,7 +23,19 @@ const readQuery = (): Record<string, string> =>
 export function useDrawerParam<T extends { product: { id: number } }>(
     name: string,
     selected: T | null | undefined,
-) {
+): DrawerParam<T>;
+/** `idOf` says which id of `selected` the param names, for rows not keyed by product. */
+export function useDrawerParam<T>(
+    name: string,
+    selected: T | null | undefined,
+    idOf: (selected: T) => number,
+): DrawerParam<T>;
+export function useDrawerParam<T>(
+    name: string,
+    selected: T | null | undefined,
+    idOf: (selected: T) => number = (s) =>
+        (s as unknown as { product: { id: number } }).product.id,
+): DrawerParam<T> {
     const raw = readQuery()[name];
     const openId = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null;
 
@@ -51,7 +70,8 @@ export function useDrawerParam<T extends { product: { id: number } }>(
     }, [openId, selected]);
 
     // A stale `selected` from a previously opened id must not flash.
-    const data = selected?.product.id === openId ? selected : null;
+    const data =
+        selected != null && idOf(selected) === openId ? selected : null;
 
     return {
         openId,

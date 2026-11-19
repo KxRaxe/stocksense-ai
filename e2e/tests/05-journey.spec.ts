@@ -95,12 +95,14 @@ test.describe('from sales to a decision', () => {
             )
             .toBeGreaterThan(0);
 
-        const first = page.getByTestId(/^recommendation-\d+$/).first();
+        await page.getByTestId(/^recommendation-\d+$/).first().getByRole('link').first().click();
 
-        await expect(first.getByTestId('explanation')).not.toBeEmpty();
-        await expect(first.getByTestId('order-summary')).toContainText('Order');
+        const drawer = page.getByTestId('recommendation-drawer');
 
-        const critical = Number((await page.getByTestId('count-critical').innerText()).split('\n')[0].replace(/,/g, ''));
+        await expect(drawer.getByTestId('explanation')).not.toBeEmpty();
+        await expect(drawer.getByTestId('order-summary')).toContainText('Order');
+
+        const critical = Number((await page.getByTestId('kpi-critical').innerText()).replace(/,/g, ''));
 
         expect(critical).toBeGreaterThan(0);
     });
@@ -108,8 +110,11 @@ test.describe('from sales to a decision', () => {
     test('accepts a recommendation, which then counts as on order', async ({ page }) => {
         await page.goto('/recommendations');
 
-        const card = page.getByTestId(/^recommendation-\d+$/).first();
+        await page.getByTestId(/^recommendation-\d+$/).first().getByRole('link').first().click();
 
+        const card = page.getByTestId('recommendation-drawer');
+
+        // The drawer's card links to the product; the list row's link only opens the drawer.
         orderedProduct.name = (await card.getByRole('link').first().innerText()).trim();
         orderedProduct.href = (await card.getByRole('link').first().getAttribute('href'))!;
         orderedProduct.quantity = Number((await card.getByTestId('order-summary').innerText()).match(/Order ([\d,]+)/)![1].replace(/,/g, ''));
@@ -121,8 +126,11 @@ test.describe('from sales to a decision', () => {
         await expect(page.getByText('Accepted. The quantity now counts as on order.')).toBeVisible();
         await expect(page.getByTestId('count-ordered')).toContainText('1');
 
+        await page.keyboard.press('Escape');
         await page.getByTestId('view-decided').click();
-        const decided = page.getByTestId(/^recommendation-\d+$/).first();
+        await page.getByTestId(/^recommendation-\d+$/).first().getByRole('link').first().click();
+
+        const decided = page.getByTestId('recommendation-drawer');
 
         await expect(decided).toContainText(orderedProduct.name);
         await expect(decided.getByTestId('order-summary')).toContainText(`${orderedProduct.quantity.toLocaleString('en-US')}`);
