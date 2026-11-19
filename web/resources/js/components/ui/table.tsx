@@ -53,7 +53,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
     return (
         <thead
             data-slot="table-header"
-            className={cn('bg-muted [&_tr]:border-b-2', className)}
+            className={cn('[&_tr]:border-b', className)}
             {...props}
         />
     );
@@ -73,10 +73,8 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     return (
         <tr
             data-slot="table-row"
-            // Dark mode hovers fainter: muted text on accent/30 over the dark
-            // card measures 3.5:1; at /15 it is 5.5:1 (WCAG AA needs 4.5:1).
             className={cn(
-                'border-b border-border/20 transition-colors hover:bg-accent/30 dark:hover:bg-accent/15',
+                'border-b transition-colors hover:bg-accent/60',
                 className,
             )}
             {...props}
@@ -89,7 +87,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
         <th
             data-slot="table-head"
             className={cn(
-                'h-10 px-2 text-left align-middle font-mono text-xs font-semibold tracking-wide whitespace-nowrap text-foreground uppercase',
+                'h-10 px-2 text-left align-middle text-xs font-normal whitespace-nowrap text-muted-foreground',
                 className,
             )}
             {...props}
@@ -101,7 +99,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     return (
         <td
             data-slot="table-cell"
-            className={cn('p-2 align-middle whitespace-nowrap', className)}
+            className={cn('px-2 py-3 align-middle whitespace-nowrap', className)}
             {...props}
         />
     );
