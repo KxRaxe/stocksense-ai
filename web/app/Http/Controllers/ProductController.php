@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Permission;
-use App\Enums\StockStatus;
+use App\Http\Controllers\Concerns\PresentsProductDrawer;
 use App\Http\Requests\Catalog\ProductRequest;
 use App\Models\Category;
-use App\Models\InventoryLevel;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\Inventory\LocationContext;
@@ -24,6 +23,8 @@ use Inertia\Response;
  */
 class ProductController extends Controller
 {
+    use PresentsProductDrawer;
+
     public function __construct(
         private readonly StockService $stock,
         private readonly LocationContext $locations,
@@ -73,6 +74,7 @@ class ProductController extends Controller
             'can' => [
                 'manage' => $request->user()->hasPermissionTo(Permission::ManageCatalog),
             ],
+            'selected' => Inertia::optional(fn () => $this->selectedProductDrawer($request)),
         ]);
     }
 
@@ -100,21 +102,11 @@ class ProductController extends Controller
 
     public function show(Request $request, Product $product): Response
     {
-        // Read-only: a product with no stock record yet simply has none on hand.
-        $level = InventoryLevel::query()
-            ->where('product_id', $product->id)
-            ->where('location_id', $this->locations->id())
-            ->first();
-        $onHand = $level->on_hand ?? 0;
         $user = $request->user();
 
         return Inertia::render('products/show', [
             'product' => $this->details($product),
-            'stock' => [
-                'on_hand' => $onHand,
-                'on_order' => $level->on_order ?? 0,
-                'status' => StockStatus::for($onHand, $product->reorder_point_override)->value,
-            ],
+            'stock' => $this->productStock($product),
             'movements' => StockMovement::query()
                 ->with('user:id,name')
                 ->where('product_id', $product->id)
@@ -173,29 +165,6 @@ class ProductController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Product restored.']);
 
         return back();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function details(Product $product): array
-    {
-        return [
-            'id' => $product->id,
-            'sku' => $product->sku,
-            'name' => $product->name,
-            'category_id' => $product->category_id,
-            'category' => $product->category->name,
-            'unit' => $product->unit,
-            'unit_cost' => (float) $product->unit_cost,
-            'unit_price' => (float) $product->unit_price,
-            'lead_time_days' => $product->lead_time_days,
-            'moq' => $product->moq,
-            'pack_size' => $product->pack_size,
-            'reorder_point_override' => $product->reorder_point_override,
-            'safety_stock_override' => $product->safety_stock_override,
-            'is_active' => $product->is_active,
-        ];
     }
 
     /**

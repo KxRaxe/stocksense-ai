@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Permission;
 use App\Enums\StockStatus;
+use App\Http\Controllers\Concerns\PresentsProductDrawer;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Inventory\LocationContext;
@@ -18,6 +19,8 @@ use Inertia\Response;
  */
 class InventoryController extends Controller
 {
+    use PresentsProductDrawer;
+
     public function __construct(private readonly LocationContext $locations) {}
 
     public function index(Request $request): Response
@@ -67,6 +70,7 @@ class InventoryController extends Controller
             'can' => [
                 'adjust' => $request->user()->hasPermissionTo(Permission::AdjustStock),
             ],
+            'selected' => Inertia::optional(fn () => $this->selectedProductDrawer($request)),
         ]);
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Permission;
 use App\Enums\StockMovementType;
 use App\Models\Category;
 use App\Models\InventoryLevel;
@@ -105,4 +106,39 @@ it('shows zero stats on an empty catalogue', function () {
     $this->actingAs($this->user)
         ->get(route('inventory.index'))
         ->assertInertia(fn ($page) => $page->where('stats.value', 0)->where('stats.at_risk', 0)->where('stats.on_order', 0));
+});
+
+describe('the product drawer prop', function () {
+    it('is left out of a normal visit', function () {
+        test()->actingAs(test()->user)
+            ->get(route('inventory.index', ['product' => test()->low->id]))
+            ->assertInertia(fn ($page) => $page->missing('selected'));
+    });
+
+    it('carries the product and its stock on a partial reload', function () {
+        test()->actingAs(test()->user)
+            ->get(route('inventory.index', ['product' => test()->low->id]))
+            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload
+                ->where('selected.product.sku', test()->low->sku)
+                ->where('selected.stock.on_hand', 5)
+                ->where('selected.stock.status', 'low')
+                ->where('selected.can.manage', false)));
+    });
+
+    it('is null for an unknown product, still a 200', function () {
+        test()->actingAs(test()->user)
+            ->get(route('inventory.index', ['product' => 999999]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload->where('selected', null)));
+    });
+
+    it('is null without catalog.view', function () {
+        $user = User::factory()->create();
+        $user->givePermissionTo(Permission::ViewInventory);
+
+        $this->actingAs($user)
+            ->get(route('inventory.index', ['product' => test()->low->id]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload->where('selected', null)));
+    });
 });

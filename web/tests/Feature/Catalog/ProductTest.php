@@ -268,6 +268,37 @@ it('shows zero stats on an empty catalogue', function () {
         ->assertInertia(fn ($page) => $page->where('stats.active', 0)->where('stats.archived', 0)->where('stats.categories', 0));
 });
 
+describe('the product drawer prop', function () {
+    it('is left out of a normal visit', function () {
+        $product = Product::factory()->for($this->category)->create();
+
+        $this->actingAs($this->manager)
+            ->get(route('products.index', ['product' => $product->id]))
+            ->assertInertia(fn ($page) => $page->missing('selected'));
+    });
+
+    it('carries the product, its stock and permissions on a partial reload', function () {
+        $product = Product::factory()->for($this->category)->reorderAt(10)->create(['sku' => 'DRW-1']);
+        app(StockService::class)->openingStock($product, 5, $this->manager);
+
+        $this->actingAs($this->manager)
+            ->get(route('products.index', ['product' => $product->id]))
+            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload
+                ->where('selected.product.sku', 'DRW-1')
+                ->where('selected.stock.on_hand', 5)
+                ->where('selected.stock.on_order', 0)
+                ->where('selected.stock.status', 'low')
+                ->where('selected.can.manage', true)));
+    });
+
+    it('is null for an unknown or missing product, still a 200', function (array $query) {
+        $this->actingAs($this->manager)
+            ->get(route('products.index', $query))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload->where('selected', null)));
+    })->with([[['product' => 999999]], [[]]]);
+});
+
 describe('the product page', function () {
     it('shows stock and the most recent movements first', function () {
         $product = Product::factory()->for($this->category)->reorderAt(10)->create();
