@@ -35,7 +35,7 @@ function Panel({
 }) {
     return (
         <section
-            className="space-y-3 rounded-xl border-2 bg-card p-4 shadow-brutal"
+            className="space-y-3 rounded-lg border bg-card p-4"
             data-test={testId}
         >
             <div>
@@ -124,7 +124,7 @@ export default function Dashboard({
 
                 {nothingToShow && (
                     <p
-                        className="rounded-xl border-2 bg-card p-8 text-center text-sm text-muted-foreground shadow-brutal"
+                        className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground"
                         data-test="nothing-to-show"
                     >
                         There is nothing for your account to show here yet. Ask
@@ -196,7 +196,7 @@ export default function Dashboard({
 
                 {forecast?.stale && (
                     <p
-                        className="flex items-start gap-2 rounded-xl border-2 border-ink bg-low p-3 text-sm text-ink shadow-brutal-sm dark:border-transparent"
+                        className="flex items-start gap-2 rounded-lg border bg-low p-3 text-sm text-low-foreground"
                         data-test="stale-forecast"
                     >
                         <TriangleAlert className="mt-0.5 size-4 shrink-0" />

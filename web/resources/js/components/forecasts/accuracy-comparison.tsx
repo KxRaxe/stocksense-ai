@@ -94,7 +94,7 @@ export default function AccuracyComparison({
 
     return (
         <div className="space-y-2">
-            <div className="rounded-xl border-2 bg-card shadow-brutal">
+            <div className="rounded-lg border bg-card">
                 <Table>
                     <TableHeader>
                         <TableRow>

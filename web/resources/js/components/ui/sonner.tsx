@@ -21,7 +21,7 @@ function Toaster({ ...props }: ToasterProps) {
             }
             toastOptions={{
                 classNames: {
-                    toast: 'border-2! rounded-xl! shadow-brutal! font-sans!',
+                    toast: 'border! rounded-lg!! font-sans!',
                 },
             }}
             {...props}

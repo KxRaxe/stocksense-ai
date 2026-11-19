@@ -92,7 +92,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mb-4 rounded-lg border-2 border-ink bg-ok px-3 py-2 text-center text-sm font-medium text-ink dark:border-transparent">
+                <div className="mb-4 rounded-lg border bg-ok px-3 py-2 text-center text-sm font-medium text-ok-foreground">
                     {status}
                 </div>
             )}

@@ -7,11 +7,11 @@ export default function AppLogo() {
 
     return (
         <>
-            <div className="relative flex aspect-square size-8 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-sidebar-primary text-sidebar-primary-foreground shadow-brutal-sm dark:border-transparent">
+            <div className="relative flex aspect-square size-8 shrink-0 items-center justify-center rounded-md border bg-sidebar-primary text-sidebar-primary-foreground">
                 <AppLogoIcon className="size-5 fill-current" />
                 <span
                     aria-hidden="true"
-                    className="absolute -top-2 -right-2.5 rotate-12 rounded-sm border-2 border-ink bg-accent px-0.5 font-mono text-[8px] leading-tight font-bold text-ink group-data-[collapsible=icon]:hidden"
+                    className="absolute -top-2 -right-2.5 rotate-12 rounded-sm border bg-muted px-0.5 font-mono text-[8px] leading-tight font-bold text-foreground group-data-[collapsible=icon]:hidden"
                 >
                     AI
                 </span>

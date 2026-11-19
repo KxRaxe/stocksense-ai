@@ -31,7 +31,7 @@ type Props = {
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-xl border-2 bg-card p-4 shadow-brutal">
+        <div className="rounded-lg border bg-card p-4">
             <div className="text-sm text-muted-foreground">{label}</div>
             <div className="mt-1 text-2xl font-semibold tracking-tight">
                 {value}
@@ -194,7 +194,7 @@ export default function ShowProduct({ product, stock, movements, can }: Props) {
                         title="Stock history"
                         description="The 25 most recent changes, newest first."
                     />
-                    <div className="rounded-xl border-2 bg-card shadow-brutal">
+                    <div className="rounded-lg border bg-card">
                         <Table>
                             <TableHeader>
                                 <TableRow>

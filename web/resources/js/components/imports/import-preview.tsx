@@ -58,7 +58,7 @@ function Figure({
     tone: Tone;
 }) {
     return (
-        <div className="rounded-xl border-2 bg-card p-4 shadow-brutal-sm">
+        <div className="rounded-lg border bg-card p-4">
             <div
                 className={`flex items-center gap-2 text-sm ${tones[tone].text}`}
             >
@@ -100,7 +100,7 @@ export default function ImportPreview({
 
             {preview.notes.length > 0 && (
                 <ul
-                    className="space-y-2 rounded-xl border-2 bg-muted/40 p-4 text-sm shadow-brutal-sm"
+                    className="space-y-2 rounded-lg border bg-muted/40 p-4 text-sm"
                     data-test="preview-notes"
                 >
                     {preview.notes.map((note) => (
@@ -121,7 +121,7 @@ export default function ImportPreview({
             >
                 {({ errors, isDirty, processing }) => (
                     <>
-                        <div className="space-y-4 rounded-xl border-2 bg-card p-4 shadow-brutal">
+                        <div className="space-y-4 rounded-lg border bg-card p-4">
                             <p className="font-medium">
                                 Which column is which?
                             </p>
@@ -258,7 +258,7 @@ export default function ImportPreview({
                             ` (first ${preview.problems.length} of ${formatNumber(preview.invalid_rows)})`}
                     </p>
                     <ul
-                        className="space-y-1 rounded-xl border-2 bg-card p-3 text-sm shadow-brutal"
+                        className="space-y-1 rounded-lg border bg-card p-3 text-sm"
                         data-test="preview-problems"
                     >
                         {preview.problems.map((problem) => (
@@ -275,7 +275,7 @@ export default function ImportPreview({
 
             <div className="space-y-2">
                 <p className="font-medium">First rows of your file</p>
-                <div className="rounded-xl border-2 bg-card shadow-brutal">
+                <div className="rounded-lg border bg-card">
                     <Table>
                         <TableHeader>
                             <TableRow>

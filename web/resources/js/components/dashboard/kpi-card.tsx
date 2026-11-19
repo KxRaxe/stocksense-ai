@@ -16,8 +16,7 @@ type Props = {
 };
 
 // A toned figure sits on a fill, read in ink: the same in light and dark.
-const chip =
-    'rounded-md border-2 border-ink px-1.5 text-ink dark:border-transparent';
+const chip = 'rounded-md border px-1.5 text-foreground';
 
 const tones = {
     default: '',
@@ -60,12 +59,12 @@ export default function KpiCard({
         </>
     );
 
-    const className = 'block rounded-xl border-2 bg-card p-4 shadow-brutal';
+    const className = 'block rounded-lg border bg-card p-4';
 
     return href ? (
         <Link
             href={href}
-            className={cn(className, 'press hover:bg-accent/20')}
+            className={cn(className, 'hover:bg-accent/20')}
             data-test={testId}
         >
             {content}

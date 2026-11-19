@@ -16,11 +16,7 @@ export default function Heading({
                         : 'text-2xl font-bold tracking-tight'
                 }
             >
-                {variant === 'small' ? (
-                    title
-                ) : (
-                    <span className="highlight">{title}</span>
-                )}
+                {variant === 'small' ? title : title}
             </h2>
             {description && (
                 <p className="text-sm text-muted-foreground">{description}</p>

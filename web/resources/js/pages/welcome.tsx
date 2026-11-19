@@ -37,19 +37,19 @@ const problems: {
         icon: PackageX,
         title: 'Empty shelves',
         text: 'A best-seller runs out on payday weekend, and the customer buys it next door.',
-        fill: 'bg-critical',
+        fill: 'bg-critical text-critical-foreground',
     },
     {
         icon: Warehouse,
         title: 'Money on the shelf',
         text: 'Slow sellers pile up in the back while cash is needed for the fast ones.',
-        fill: 'bg-overstock',
+        fill: 'bg-overstock text-overstock-foreground',
     },
     {
         icon: Shuffle,
         title: 'Ordering by feel',
         text: 'Reordering from memory works until the season changes or someone is away.',
-        fill: 'bg-low',
+        fill: 'bg-low text-low-foreground',
     },
 ];
 
@@ -131,17 +131,17 @@ const roles: { name: string; text: string; fill: string }[] = [
     {
         name: 'Owner',
         text: 'Everything, plus people, system settings and the audit log.',
-        fill: 'bg-overstock',
+        fill: 'bg-overstock text-overstock-foreground',
     },
     {
         name: 'Manager',
         text: 'Products, sales, forecasts, the decisions and all reports.',
-        fill: 'bg-watch',
+        fill: 'bg-watch text-watch-foreground',
     },
     {
         name: 'Inventory staff',
         text: 'Deliveries, stock counts and sales; sees the advice and the stock report.',
-        fill: 'bg-ok',
+        fill: 'bg-ok text-ok-foreground',
     },
 ];
 
@@ -181,7 +181,7 @@ function Section({
                 {kicker}
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-                <span className="highlight">{title}</span>
+                {title}
             </h2>
             <div className="mt-8">{children}</div>
         </section>
@@ -194,18 +194,18 @@ export default function Welcome({ demo }: Props) {
         <>
             <Head title="Know what to reorder" />
 
-            <div className="min-h-svh bg-background bg-grid text-foreground">
+            <div className="min-h-svh bg-background text-foreground">
                 <header className="sticky top-0 z-20 border-b-2 border-border bg-background/90 backdrop-blur-sm">
                     <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
                         <a
                             href="#top"
                             className="flex items-center gap-2 font-bold tracking-tight"
                         >
-                            <span className="relative flex size-9 items-center justify-center rounded-md border-2 border-ink bg-primary text-primary-foreground shadow-brutal-sm dark:border-transparent">
+                            <span className="relative flex size-9 items-center justify-center rounded-md border bg-primary text-primary-foreground">
                                 <AppLogoIcon className="size-5 fill-current" />
                                 <span
                                     aria-hidden="true"
-                                    className="absolute -top-2 -right-3 rotate-12 rounded-sm border-2 border-ink bg-accent px-0.5 font-mono text-[8px] leading-tight font-bold text-ink"
+                                    className="absolute -top-2 -right-3 rotate-12 rounded-sm border bg-muted px-0.5 font-mono text-[8px] leading-tight font-bold text-foreground"
                                 >
                                     AI
                                 </span>
@@ -249,15 +249,11 @@ export default function Welcome({ demo }: Props) {
                 <main id="top" className="mx-auto max-w-6xl px-4">
                     <section className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr]">
                         <div>
-                            <span className="inline-block -rotate-2 rounded-md border-2 border-ink bg-accent px-2 py-0.5 font-mono text-xs font-bold text-ink uppercase">
+                            <span className="inline-block -rotate-2 rounded-md border bg-muted px-2 py-0.5 font-mono text-xs font-bold text-foreground uppercase">
                                 For small shops · AI-assisted
                             </span>
                             <h1 className="mt-5 text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                                Know{' '}
-                                <span className="highlight">
-                                    what to reorder, how much, and when
-                                </span>
-                                .
+                                Know what to reorder, how much, and when.
                             </h1>
                             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
                                 StockSense AI forecasts each product’s sales
@@ -278,7 +274,7 @@ export default function Welcome({ demo }: Props) {
                             </div>
                             {demo && (
                                 <p
-                                    className="mt-6 max-w-xl rounded-xl border-2 border-dashed border-border bg-card px-4 py-3 text-sm"
+                                    className="mt-6 max-w-xl rounded-lg border border-dashed border-border bg-card px-4 py-3 text-sm"
                                     data-test="demo-hint"
                                 >
                                     <b>Trying it out?</b> Sign in as{' '}
@@ -300,7 +296,7 @@ export default function Welcome({ demo }: Props) {
                         </div>
 
                         <div className="relative">
-                            <div className="rotate-1 overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-brutal-lg dark:border-border">
+                            <div className="rotate-1 overflow-hidden rounded-lg border bg-card">
                                 <img
                                     src="/images/landing/dashboard-light.png"
                                     alt="The StockSense AI dashboard: sales for the last 30 days, stock value, 33 products needing ordering, a 16.3% typical forecast error, and weekly sales"
@@ -316,10 +312,10 @@ export default function Welcome({ demo }: Props) {
                                     height={800}
                                 />
                             </div>
-                            <span className="absolute -top-4 -left-3 -rotate-6 rounded-lg border-2 border-ink bg-primary px-3 py-1 font-mono text-xs font-bold text-primary-foreground shadow-brutal-sm">
+                            <span className="absolute -top-4 -left-3 -rotate-6 rounded-lg border bg-primary px-3 py-1 font-mono text-xs font-bold text-primary-foreground">
                                 XGBoost forecast
                             </span>
-                            <span className="absolute -right-2 -bottom-4 rotate-3 rounded-lg border-2 border-ink bg-secondary px-3 py-1 font-mono text-xs font-bold text-ink shadow-brutal-sm">
+                            <span className="absolute -right-2 -bottom-4 rotate-3 rounded-lg border bg-secondary px-3 py-1 font-mono text-xs font-bold text-foreground">
                                 Advice, not orders
                             </span>
                         </div>
@@ -334,10 +330,10 @@ export default function Welcome({ demo }: Props) {
                                 ({ icon: Icon, title, text, fill }) => (
                                     <div
                                         key={title}
-                                        className="rounded-2xl border-2 bg-card p-6 shadow-brutal"
+                                        className="rounded-lg border bg-card p-6"
                                     >
                                         <span
-                                            className={`inline-flex size-11 items-center justify-center rounded-lg border-2 border-ink text-ink ${fill}`}
+                                            className={`inline-flex size-11 items-center justify-center rounded-lg border ${fill}`}
                                         >
                                             <Icon className="size-5" />
                                         </span>
@@ -362,9 +358,9 @@ export default function Welcome({ demo }: Props) {
                             {steps.map((step, index) => (
                                 <li
                                     key={step.title}
-                                    className="relative rounded-2xl border-2 bg-card p-6 pt-8 shadow-brutal"
+                                    className="relative rounded-lg border bg-card p-6 pt-8"
                                 >
-                                    <span className="absolute -top-4 left-5 flex size-9 items-center justify-center rounded-lg border-2 border-ink bg-accent font-mono text-lg font-bold text-ink shadow-brutal-sm">
+                                    <span className="absolute -top-4 left-5 flex size-9 items-center justify-center rounded-lg border bg-muted font-mono text-lg font-bold text-foreground">
                                         {index + 1}
                                     </span>
                                     <h3 className="text-lg font-bold">
@@ -376,7 +372,7 @@ export default function Welcome({ demo }: Props) {
                                 </li>
                             ))}
                         </ol>
-                        <p className="mt-8 max-w-3xl rounded-2xl border-2 border-ink bg-low p-5 text-ink shadow-brutal-sm dark:border-transparent">
+                        <p className="mt-8 max-w-3xl rounded-lg border bg-low p-5 text-low-foreground">
                             <b>Example of the advice:</b> “Stock is expected to
                             run out before a new order could arrive: 62
                             available against 148 of expected demand over the
@@ -394,7 +390,7 @@ export default function Welcome({ demo }: Props) {
                             {features.map(({ icon: Icon, title, text }) => (
                                 <div
                                     key={title}
-                                    className="rounded-2xl border-2 bg-card p-5 shadow-brutal-sm"
+                                    className="rounded-lg border bg-card p-5"
                                 >
                                     <Icon className="size-6 text-primary" />
                                     <h3 className="mt-3 font-bold">{title}</h3>
@@ -412,7 +408,7 @@ export default function Welcome({ demo }: Props) {
                         title="Under the hood"
                     >
                         <div className="grid gap-5 lg:grid-cols-2">
-                            <div className="rounded-2xl border-2 bg-card p-6 shadow-brutal">
+                            <div className="rounded-lg border bg-card p-6">
                                 <div className="flex items-center gap-3">
                                     <BrainCircuit className="size-6 text-primary" />
                                     <h3 className="text-lg font-bold">
@@ -447,7 +443,7 @@ export default function Welcome({ demo }: Props) {
                                     </li>
                                 </ul>
                             </div>
-                            <div className="rounded-2xl border-2 bg-card p-6 shadow-brutal">
+                            <div className="rounded-lg border bg-card p-6">
                                 <div className="flex items-center gap-3">
                                     <ShieldCheck className="size-6 text-primary" />
                                     <h3 className="text-lg font-bold">
@@ -481,7 +477,7 @@ export default function Welcome({ demo }: Props) {
                             {stack.map((item) => (
                                 <li
                                     key={item}
-                                    className="rounded-full border-2 border-border bg-card px-3 py-1 font-mono text-xs font-semibold"
+                                    className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-semibold"
                                 >
                                     {item}
                                 </li>
@@ -494,10 +490,10 @@ export default function Welcome({ demo }: Props) {
                             {roles.map((role) => (
                                 <div
                                     key={role.name}
-                                    className="rounded-2xl border-2 bg-card p-6 shadow-brutal-sm"
+                                    className="rounded-lg border bg-card p-6"
                                 >
                                     <span
-                                        className={`inline-block rounded-full border-2 border-ink px-3 py-0.5 text-sm font-bold text-ink ${role.fill}`}
+                                        className={`inline-block rounded-full border px-3 py-0.5 text-sm font-bold ${role.fill}`}
                                     >
                                         {role.name}
                                     </span>
@@ -514,7 +510,7 @@ export default function Welcome({ demo }: Props) {
                             {faqs.map((faq) => (
                                 <details
                                     key={faq.q}
-                                    className="group rounded-2xl border-2 bg-card p-5 shadow-brutal-sm open:shadow-brutal"
+                                    className="group rounded-lg border bg-card p-5"
                                 >
                                     <summary className="cursor-pointer font-bold marker:text-primary">
                                         {faq.q}
@@ -528,7 +524,7 @@ export default function Welcome({ demo }: Props) {
                     </Section>
 
                     <section className="py-14 sm:py-20">
-                        <div className="rounded-3xl border-2 border-ink bg-primary p-8 text-primary-foreground shadow-brutal-lg sm:p-12 dark:border-transparent">
+                        <div className="rounded-lg border bg-primary p-8 text-primary-foreground sm:p-12">
                             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                                 Ready when you are.
                             </h2>

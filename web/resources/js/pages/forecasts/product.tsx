@@ -59,7 +59,7 @@ function Stat({
     note?: string;
 }) {
     return (
-        <div className="rounded-xl border-2 bg-card p-4 shadow-brutal">
+        <div className="rounded-lg border bg-card p-4">
             <div className="text-sm text-muted-foreground">{label}</div>
             <div className="mt-1 text-2xl font-semibold tracking-tight">
                 {value}
@@ -120,7 +120,7 @@ export default function ProductForecast({
 
                 {run === null && (
                     <div
-                        className="rounded-xl border-2 bg-card p-6 text-sm text-muted-foreground shadow-brutal"
+                        className="rounded-lg border bg-card p-6 text-sm text-muted-foreground"
                         data-test="no-forecast"
                     >
                         There is no {granularity}ly forecast yet. Run one from
@@ -130,7 +130,7 @@ export default function ProductForecast({
 
                 {run !== null && forecast.length === 0 && (
                     <div
-                        className="rounded-xl border-2 bg-card p-6 text-sm text-muted-foreground shadow-brutal"
+                        className="rounded-lg border bg-card p-6 text-sm text-muted-foreground"
                         data-test="not-forecast"
                     >
                         This product is not in the latest {granularity}ly
@@ -141,7 +141,7 @@ export default function ProductForecast({
 
                 {lowConfidence && forecast.length > 0 && (
                     <div
-                        className="flex items-start gap-3 rounded-xl border-2 border-ink bg-low p-4 text-sm text-ink shadow-brutal-sm dark:border-transparent"
+                        className="flex items-start gap-3 rounded-lg border bg-low p-4 text-sm text-low-foreground"
                         role="alert"
                         data-test="low-confidence-warning"
                     >
@@ -200,7 +200,7 @@ export default function ProductForecast({
                             unit={product.unit}
                         />
 
-                        <div className="rounded-xl border-2 bg-card shadow-brutal">
+                        <div className="rounded-lg border bg-card">
                             <Table>
                                 <TableHeader>
                                     <TableRow>

@@ -12,7 +12,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title="Email verification" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 rounded-lg border-2 border-ink bg-ok px-3 py-2 text-center text-sm font-medium text-ink dark:border-transparent">
+                <div className="mb-4 rounded-lg border bg-ok px-3 py-2 text-center text-sm font-medium text-ok-foreground">
                     A new verification link has been sent to the email address
                     you provided during registration.
                 </div>
