@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NotificationBell } from '@/components/notifications/notification-bell';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { makeNotification } from '@/test/replenishment';
 import type { NotificationsShared } from '@/types';
 
@@ -153,5 +155,22 @@ describe('NotificationBell', () => {
         await userEvent.setup().click(bell());
 
         expect(screen.queryByTestId('mark-all-read')).toBeNull();
+    });
+
+    it('renders as a sidebar row with the same hooks and the count', () => {
+        signedIn({ unread: 3, recent: [] });
+
+        render(
+            <TooltipProvider>
+                <SidebarProvider>
+                    <NotificationBell variant="sidebar" />
+                </SidebarProvider>
+            </TooltipProvider>,
+        );
+
+        expect(bell().getAttribute('aria-label')).toBe(
+            'Notifications, 3 unread',
+        );
+        expect(screen.getByTestId('unread-count').textContent).toBe('3');
     });
 });
