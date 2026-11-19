@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import ListFilters from '@/components/catalog/list-filters';
 import StockStatusBadge from '@/components/catalog/stock-status-badge';
 import Heading from '@/components/heading';
+import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
 import {
     Table,
@@ -12,6 +13,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
+import { tabHref } from '@/lib/utils';
 import { index } from '@/routes/inventory';
 import { show } from '@/routes/products';
 import type { Option, Paginated, StockRow } from '@/types';
@@ -21,6 +23,13 @@ type Props = {
     filters: { search: string; category: number | null; stock: string };
     categories: Option[];
 };
+
+const stockTabs = [
+    { key: 'all', label: 'All' },
+    { key: 'out_of_stock', label: 'Out of stock' },
+    { key: 'low', label: 'Low stock' },
+    { key: 'ok', label: 'In stock' },
+];
 
 export default function InventoryIndex({
     products,
@@ -37,20 +46,20 @@ export default function InventoryIndex({
                     description="What is on hand for every active product. Open a product to record a delivery or a stock count."
                 />
 
+                <LinkTabs
+                    label="Stock level"
+                    testPrefix="stock-tab"
+                    current={filters.stock}
+                    tabs={stockTabs.map((tab) => ({
+                        ...tab,
+                        href: tabHref(index().url, filters, 'stock', tab.key),
+                    }))}
+                />
+
                 <ListFilters
                     url={index().url}
                     filters={filters}
                     categories={categories}
-                    extra={{
-                        name: 'stock',
-                        label: 'Stock level',
-                        choices: [
-                            { value: 'all', label: 'All stock levels' },
-                            { value: 'out_of_stock', label: 'Out of stock' },
-                            { value: 'low', label: 'Low stock' },
-                            { value: 'ok', label: 'In stock' },
-                        ],
-                    }}
                 />
 
                 <div className="rounded-lg border bg-card">

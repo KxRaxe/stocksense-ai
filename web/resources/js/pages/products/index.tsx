@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { FileUp, Plus, X } from 'lucide-react';
 import ListFilters from '@/components/catalog/list-filters';
 import Heading from '@/components/heading';
+import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatMoney } from '@/lib/format';
+import { tabHref } from '@/lib/utils';
 import { create, index, show } from '@/routes/products';
 import { create as importCreate } from '@/routes/products/imports';
 import type { Option, Paginated, ProductRow } from '@/types';
@@ -29,6 +31,12 @@ type Props = {
     categories: Option[];
     can: { manage: boolean };
 };
+
+const statusTabs = [
+    { key: 'all', label: 'All' },
+    { key: 'active', label: 'Active' },
+    { key: 'archived', label: 'Archived' },
+];
 
 export default function ProductsIndex({
     products,
@@ -68,19 +76,20 @@ export default function ProductsIndex({
                     )}
                 </div>
 
+                <LinkTabs
+                    label="Status"
+                    testPrefix="status-tab"
+                    current={filters.status}
+                    tabs={statusTabs.map((tab) => ({
+                        ...tab,
+                        href: tabHref(index().url, filters, 'status', tab.key),
+                    }))}
+                />
+
                 <ListFilters
                     url={index().url}
                     filters={filters}
                     categories={categories}
-                    extra={{
-                        name: 'status',
-                        label: 'Status',
-                        choices: [
-                            { value: 'active', label: 'Active' },
-                            { value: 'archived', label: 'Archived' },
-                            { value: 'all', label: 'All' },
-                        ],
-                    }}
                 />
 
                 {filters.import !== null && (
