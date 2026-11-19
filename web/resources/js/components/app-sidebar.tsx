@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { Search, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import CommandSearch from '@/components/command-search';
 import { mainNavItems } from '@/components/main-nav-items';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -18,14 +19,12 @@ import {
 } from '@/components/ui/sidebar';
 import { useCan } from '@/hooks/use-can';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { useIsMac } from '@/hooks/use-is-mac';
 import { visibleNavItems } from '@/lib/navigation';
 import { dashboard } from '@/routes';
 import { edit } from '@/routes/profile';
 
 export function AppSidebar() {
     const can = useCan();
-    const isMac = useIsMac();
     const { isCurrentUrl } = useCurrentUrl();
 
     const visibleItems = visibleNavItems(mainNavItems, can);
@@ -45,20 +44,7 @@ export function AppSidebar() {
                     </SidebarMenu>
                     <SidebarTrigger className="shrink-0 group-data-[collapsible=icon]:mx-auto" />
                 </div>
-                {/* Task 5 swaps this for the real CommandSearch. */}
-                <button
-                    type="button"
-                    data-test="command-search-trigger"
-                    className="flex h-9 w-full items-center gap-2 rounded-md bg-sidebar-accent px-2.5 text-sm text-sidebar-foreground ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:text-sidebar-accent-foreground focus-visible:ring-2"
-                >
-                    <Search className="size-4 shrink-0" />
-                    <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">
-                        Search…
-                    </span>
-                    <kbd className="font-sans text-xs group-data-[collapsible=icon]:hidden">
-                        {isMac ? '⌘K' : 'Ctrl K'}
-                    </kbd>
-                </button>
+                <CommandSearch />
             </SidebarHeader>
 
             <SidebarContent>
