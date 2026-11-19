@@ -63,7 +63,6 @@
     --color-ok-foreground: var(--ok-foreground);
     --color-overstock: var(--overstock);
     --color-overstock-foreground: var(--overstock-foreground);
-    --color-ink: var(--ink);
 
     /* The same tones as text on the page (not on a fill). */
     --color-success: var(--success);
@@ -87,21 +86,20 @@
 }
 
 :root {
-    --ink: #111418;
     --background: #f7f7f8;
-    --foreground: var(--ink);
+    --foreground: #111418;
     --card: #ffffff;
-    --card-foreground: var(--ink);
+    --card-foreground: #111418;
     --popover: #ffffff;
-    --popover-foreground: var(--ink);
+    --popover-foreground: #111418;
     --primary: #111418;
     --primary-foreground: #ffffff;
     --secondary: #eceef1;
-    --secondary-foreground: var(--ink);
+    --secondary-foreground: #111418;
     --muted: #f1f2f4;
     --muted-foreground: #5f6672;
     --accent: #f1f2f4;
-    --accent-foreground: var(--ink);
+    --accent-foreground: #111418;
     --destructive: #b42318;
     --destructive-foreground: #b42318;
     --border: #e5e7eb;
@@ -141,7 +139,6 @@
 }
 
 .dark {
-    --ink: #ecedef;
     --background: #111316;
     --foreground: #ecedef;
     --card: #181b20;

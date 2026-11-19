@@ -10,23 +10,23 @@ export const riskStyles: Record<
     { className: string; meaning: string }
 > = {
     critical: {
-        className: 'bg-critical text-ink',
+        className: 'bg-critical text-critical-foreground',
         meaning: 'May run out before a new order could arrive',
     },
     low: {
-        className: 'bg-low text-ink',
+        className: 'bg-low text-low-foreground',
         meaning: 'At or below the reorder point',
     },
     watch: {
-        className: 'bg-watch text-ink',
+        className: 'bg-watch text-watch-foreground',
         meaning: 'Will reach the reorder point within a week',
     },
     ok: {
-        className: 'bg-ok text-ink',
+        className: 'bg-ok text-ok-foreground',
         meaning: 'Enough stock for now',
     },
     overstock: {
-        className: 'bg-overstock text-ink',
+        className: 'bg-overstock text-overstock-foreground',
         meaning: 'More stock than is likely to sell soon',
     },
 };
