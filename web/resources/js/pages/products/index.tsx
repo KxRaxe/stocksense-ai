@@ -57,12 +57,7 @@ export default function ProductsIndex({
     selected,
     can,
 }: Props) {
-    const { openId, open, close } = useDrawerParam(
-        'product',
-        selected !== undefined,
-    );
-    // A stale `selected` from a previously opened product must not flash.
-    const drawerData = selected?.product.id === openId ? selected : null;
+    const { open, close, drawer } = useDrawerParam('product', selected);
 
     return (
         <>
@@ -220,8 +215,8 @@ export default function ProductsIndex({
             </div>
 
             <ProductDrawer
-                data={drawerData}
-                open={openId !== null}
+                data={drawer.data}
+                open={drawer.open}
                 onClose={close}
             />
         </>

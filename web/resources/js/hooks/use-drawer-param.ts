@@ -9,15 +9,20 @@ const readQuery = (): Record<string, string> =>
 /**
  * A detail drawer that lives in the URL (`?name=<id>`), so a deep link, the
  * back button and a reload all work. Opening and closing reload only the
- * `selected` prop. `loaded` says the page already has that prop; if the page
- * opens on a deep link without it, it is fetched once.
+ * `selected` prop. `selected` is undefined until fetched (a deep link fetches
+ * it once on mount) and null when the id is unknown or not allowed, which
+ * closes the drawer and drops the stale param.
  */
-export function useDrawerParam(name: string, loaded = true) {
+export function useDrawerParam<T extends { product: { id: number } }>(
+    name: string,
+    selected: T | null | undefined,
+) {
     const raw = readQuery()[name];
     const openId = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null;
 
-    const visit = (query: Record<string, string | number>) =>
+    const visit = (query: Record<string, string | number>, replace = false) =>
         router.get(window.location.pathname, query, {
+            replace,
             only: ['selected'],
             preserveState: true,
             preserveScroll: true,
@@ -25,20 +30,35 @@ export function useDrawerParam(name: string, loaded = true) {
 
     const open = (id: number) => visit({ ...readQuery(), [name]: id });
 
-    const close = () => {
+    const close = (replace = false) => {
         const { [name]: _closed, ...rest } = readQuery();
-        visit(rest);
+        visit(rest, replace);
     };
 
     useEffect(() => {
-        if (openId !== null && !loaded) {
+        if (openId !== null && selected === undefined) {
             open(openId);
         }
         // Once, on mount.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    return { openId, open, close };
+    useEffect(() => {
+        if (openId !== null && selected === null) {
+            close(true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [openId, selected]);
+
+    // A stale `selected` from a previously opened id must not flash.
+    const data = selected?.product.id === openId ? selected : null;
+
+    return {
+        openId,
+        open,
+        close: () => close(),
+        drawer: { open: openId !== null && selected !== null, data },
+    };
 }
 
 /** A plain left-click opens the drawer; ctrl, cmd, shift or middle-click keep the link behaviour. */

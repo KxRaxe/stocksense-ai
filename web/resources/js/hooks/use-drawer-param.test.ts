@@ -1,37 +1,45 @@
-import { router } from '@inertiajs/react';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDrawerParam } from '@/hooks/use-drawer-param';
 
-vi.mock('@inertiajs/react', () => ({ router: { get: vi.fn() } }));
+const get = vi.hoisted(() => vi.fn());
 
+vi.mock('@inertiajs/react', () => ({ router: { get } }));
+
+const sel = (id: number) => ({ product: { id } });
 const opts = { only: ['selected'], preserveState: true, preserveScroll: true };
 
 describe('useDrawerParam', () => {
     beforeEach(() => {
-        vi.mocked(router.get).mockClear();
+        get.mockClear();
         window.history.replaceState({}, '', '/products?search=nails');
     });
 
     it('reads the id from the URL', () => {
         window.history.replaceState({}, '', '/products?product=7');
-        const { result } = renderHook(() => useDrawerParam('product'));
+        const { result } = renderHook(() =>
+            useDrawerParam('product', undefined),
+        );
 
         expect(result.current.openId).toBe(7);
     });
 
     it('is closed without the param', () => {
-        const { result } = renderHook(() => useDrawerParam('product'));
+        const { result } = renderHook(() =>
+            useDrawerParam('product', undefined),
+        );
 
         expect(result.current.openId).toBeNull();
     });
 
     it('open keeps the other params and reloads only selected', () => {
-        const { result } = renderHook(() => useDrawerParam('product'));
+        const { result } = renderHook(() =>
+            useDrawerParam('product', undefined),
+        );
 
         act(() => result.current.open(5));
 
-        expect(router.get).toHaveBeenCalledWith(
+        expect(get).toHaveBeenCalledWith(
             '/products',
             { search: 'nails', product: 5 },
             expect.objectContaining(opts),
@@ -40,11 +48,13 @@ describe('useDrawerParam', () => {
 
     it('close drops the param and keeps the rest', () => {
         window.history.replaceState({}, '', '/products?search=nails&product=5');
-        const { result } = renderHook(() => useDrawerParam('product'));
+        const { result } = renderHook(() =>
+            useDrawerParam('product', undefined),
+        );
 
         act(() => result.current.close());
 
-        expect(router.get).toHaveBeenCalledWith(
+        expect(get).toHaveBeenCalledWith(
             '/products',
             { search: 'nails' },
             expect.objectContaining(opts),
@@ -53,10 +63,10 @@ describe('useDrawerParam', () => {
 
     it('fetches selected once on a deep link that arrived without it', () => {
         window.history.replaceState({}, '', '/products?product=5');
-        renderHook(() => useDrawerParam('product', false));
+        renderHook(() => useDrawerParam('product', undefined));
 
-        expect(router.get).toHaveBeenCalledTimes(1);
-        expect(router.get).toHaveBeenCalledWith(
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(get).toHaveBeenCalledWith(
             '/products',
             { product: 5 },
             expect.objectContaining(opts),
@@ -65,8 +75,37 @@ describe('useDrawerParam', () => {
 
     it('does not refetch when selected is already there', () => {
         window.history.replaceState({}, '', '/products?product=5');
-        renderHook(() => useDrawerParam('product', true));
+        renderHook(() => useDrawerParam('product', sel(5)));
 
-        expect(router.get).not.toHaveBeenCalled();
+        expect(get).not.toHaveBeenCalled();
+    });
+
+    it('stays closed and drops the param when selected comes back null', () => {
+        window.history.replaceState({}, '', '/products?product=999');
+        const { result } = renderHook(() => useDrawerParam('product', null));
+
+        expect(result.current.drawer.open).toBe(false);
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(get).toHaveBeenCalledWith(
+            '/products',
+            {},
+            expect.objectContaining({ ...opts, replace: true }),
+        );
+    });
+
+    it('is open with no data (loading) while selected is not fetched', () => {
+        window.history.replaceState({}, '', '/products?product=5');
+        const { result } = renderHook(() =>
+            useDrawerParam('product', undefined),
+        );
+
+        expect(result.current.drawer).toEqual({ open: true, data: null });
+    });
+
+    it('hands over the data once it matches the open id', () => {
+        window.history.replaceState({}, '', '/products?product=5');
+        const { result } = renderHook(() => useDrawerParam('product', sel(5)));
+
+        expect(result.current.drawer).toEqual({ open: true, data: sel(5) });
     });
 });
