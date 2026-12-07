@@ -14,6 +14,9 @@ vi.mock('@inertiajs/react', () => ({
         <form>{children({ processing: false, errors: {} })}</form>
     ),
     router: { post: inertia.post, get: inertia.get },
+    usePage: () => ({
+        url: window.location.pathname + window.location.search,
+    }),
     Link: ({
         href,
         children,
@@ -125,13 +128,34 @@ describe('Recommendations page', () => {
         expect(screen.queryByTestId('accept-button')).toBeNull();
     });
 
+    it('keeps the view and filters in a row link, so a new tab shows the same list', () => {
+        render(
+            <RecommendationsIndex
+                {...props({
+                    filters: {
+                        view: 'overstock',
+                        risk: '',
+                        category: 1,
+                        search: 'ce',
+                    },
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByRole('link', { name: 'Cement' }).getAttribute('href'),
+        ).toBe(
+            '/recommendations?view=overstock&category=1&search=ce&recommendation=2',
+        );
+    });
+
     it('opens the drawer from a row, keeping the link meaningful', async () => {
         render(<RecommendationsIndex {...props()} />);
 
         const link = screen.getByRole('link', { name: 'Cement' });
 
         expect(link.getAttribute('href')).toBe(
-            '/recommendations?recommendation=2',
+            '/recommendations?view=todo&recommendation=2',
         );
 
         await userEvent.setup().click(link);

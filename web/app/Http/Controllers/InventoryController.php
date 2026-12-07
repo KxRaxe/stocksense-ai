@@ -88,14 +88,16 @@ class InventoryController extends Controller
             ->selectRaw('coalesce(sum(products.unit_cost * inventory_levels.on_hand), 0) as value, coalesce(sum(inventory_levels.on_order), 0) as on_order')
             ->first();
 
-        $atRisk = fn (StockStatus $status) => Product::query()
+        // Out of stock or at/below the reorder point: one count, not one per status.
+        $onHand = '(select coalesce(sum(on_hand), 0) from inventory_levels where inventory_levels.product_id = products.id and inventory_levels.location_id = ?)';
+        $atRisk = Product::query()
             ->where('products.is_active', true)
-            ->inStockStatus($status, $locationId)
+            ->whereRaw("{$onHand} <= 0 or (products.reorder_point_override is not null and {$onHand} <= products.reorder_point_override)", [$locationId, $locationId])
             ->count();
 
         return [
             'value' => (float) $totals->value,
-            'at_risk' => $atRisk(StockStatus::OutOfStock) + $atRisk(StockStatus::Low),
+            'at_risk' => $atRisk,
             'on_order' => (int) $totals->on_order,
         ];
     }

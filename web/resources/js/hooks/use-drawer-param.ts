@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
 type DrawerParam<T> = {
@@ -8,10 +8,8 @@ type DrawerParam<T> = {
     drawer: { open: boolean; data: T | null };
 };
 
-const readQuery = (): Record<string, string> =>
-    typeof window === 'undefined'
-        ? {}
-        : Object.fromEntries(new URLSearchParams(window.location.search));
+/** The page's own URL, so server and client agree on the open id. */
+const parseUrl = (url: string) => new URL(url, 'http://localhost');
 
 /**
  * A detail drawer that lives in the URL (`?name=<id>`), so a deep link, the
@@ -36,11 +34,13 @@ export function useDrawerParam<T>(
     idOf: (selected: T) => number = (s) =>
         (s as unknown as { product: { id: number } }).product.id,
 ): DrawerParam<T> {
-    const raw = readQuery()[name];
+    const { pathname, searchParams } = parseUrl(usePage().url);
+    const readQuery = () => Object.fromEntries(searchParams);
+    const raw = searchParams.get(name) ?? undefined;
     const openId = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null;
 
     const visit = (query: Record<string, string | number>, replace = false) =>
-        router.get(window.location.pathname, query, {
+        router.get(pathname, query, {
             replace,
             only: ['selected'],
             preserveState: true,
@@ -75,9 +75,17 @@ export function useDrawerParam<T>(
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [openId, selected]);
 
-    // A stale `selected` from a previously opened id must not flash.
-    const data =
+    // A stale `selected` from a previously opened id must not flash, but while
+    // the drawer slides shut it keeps its last content instead of a skeleton.
+    const matched =
         selected != null && idOf(selected) === openId ? selected : null;
+    const last = useRef<T | null>(null);
+
+    if (matched !== null) {
+        last.current = matched;
+    }
+
+    const data = matched ?? (openId === null ? last.current : null);
 
     return {
         openId,

@@ -19,10 +19,11 @@ describe('withQuery', () => {
 });
 
 describe('tabHref', () => {
-    it('keeps search and category, sets the tab, and drops page and product', () => {
+    it('keeps search, category and import, sets the tab, and drops page and product', () => {
         const filters = {
             search: 'nails',
             category: 3,
+            import: 7,
             status: 'active',
             page: 4,
             product: 9,
@@ -31,7 +32,9 @@ describe('tabHref', () => {
         const href = tabHref('/products', filters, 'status', 'archived');
         const params = new URL(href, 'http://x').searchParams;
 
-        expect(href).toBe('/products?search=nails&category=3&status=archived');
+        expect(href).toBe(
+            '/products?search=nails&category=3&import=7&status=archived',
+        );
         expect(params.has('page')).toBe(false);
         expect(params.has('product')).toBe(false);
     });

@@ -24,7 +24,7 @@ export default function CommandSearch() {
 
     useEffect(() => {
         const onKeyDown = (e: globalThis.KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 setOpen(true);
             }
@@ -60,7 +60,11 @@ export default function CommandSearch() {
             }
             const step = e.key === 'ArrowDown' ? 1 : -1;
             setActive((active + step + results.length) % results.length);
-        } else if (e.key === 'Enter' && results[active]) {
+        } else if (
+            e.key === 'Enter' &&
+            !e.nativeEvent.isComposing &&
+            results[active]
+        ) {
             e.preventDefault();
             go(results[active]);
         }

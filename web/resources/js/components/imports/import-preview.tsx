@@ -65,7 +65,7 @@ function Figure({
                 {tones[tone].icon}
                 {label}
             </div>
-            <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+            <div className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatNumber(value)}
             </div>
         </div>

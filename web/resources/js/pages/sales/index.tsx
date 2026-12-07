@@ -53,33 +53,33 @@ export default function SalesIndex({ sales, filters, totals, can }: Props) {
             <Head title="Sales" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Sales"
-                        description="The sales history the forecasts learn from."
-                    />
-                    <div className="flex gap-2">
-                        {can.import && (
-                            <Button variant="outline" asChild>
-                                <Link
-                                    href={importCreate()}
-                                    data-test="import-sales-button"
-                                >
-                                    <FileUp />
-                                    Import from a file
-                                </Link>
-                            </Button>
-                        )}
-                        {can.enter && (
-                            <Button asChild data-test="record-sales-button">
-                                <Link href={create()}>
-                                    <Plus />
-                                    Record sales
-                                </Link>
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                <Heading
+                    title="Sales"
+                    description="The sales history the forecasts learn from."
+                    actions={
+                        <>
+                            {can.import && (
+                                <Button variant="outline" asChild>
+                                    <Link
+                                        href={importCreate()}
+                                        data-test="import-sales-button"
+                                    >
+                                        <FileUp />
+                                        Import from a file
+                                    </Link>
+                                </Button>
+                            )}
+                            {can.enter && (
+                                <Button asChild data-test="record-sales-button">
+                                    <Link href={create()}>
+                                        <Plus />
+                                        Record sales
+                                    </Link>
+                                </Button>
+                            )}
+                        </>
+                    }
+                />
 
                 <SalesFilters url={index().url} filters={filters} />
 

@@ -74,7 +74,7 @@ export type StockMovementRow = {
 export type ProductDrawer = {
     product: ProductDetails;
     stock: { on_hand: number; on_order: number; status: StockStatus };
-    can: { manage: boolean };
+    can: { manage: boolean; adjust: boolean };
 };
 
 export type ProductStats = {

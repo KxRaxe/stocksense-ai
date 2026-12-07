@@ -26,7 +26,7 @@ export function withQuery(
 }
 
 /**
- * The link for one tab of a list page: keeps the search and category, sets the
+ * The link for one tab of a list page: keeps the search, category and import, sets the
  * tab, and drops everything else (page, open product).
  */
 export function tabHref(
@@ -38,6 +38,7 @@ export function tabHref(
     return withQuery(url, {
         search: filters.search ?? null,
         category: filters.category ?? null,
+        import: filters.import ?? null,
         [name]: key,
     });
 }

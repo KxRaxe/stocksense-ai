@@ -4,7 +4,12 @@ import { useDrawerParam } from '@/hooks/use-drawer-param';
 
 const get = vi.hoisted(() => vi.fn());
 
-vi.mock('@inertiajs/react', () => ({ router: { get } }));
+vi.mock('@inertiajs/react', () => ({
+    router: { get },
+    usePage: () => ({
+        url: window.location.pathname + window.location.search,
+    }),
+}));
 
 const sel = (id: number) => ({ product: { id } });
 const opts = { only: ['selected'], preserveState: true, preserveScroll: true };
@@ -107,6 +112,20 @@ describe('useDrawerParam', () => {
         const { result } = renderHook(() => useDrawerParam('product', sel(5)));
 
         expect(result.current.drawer).toEqual({ open: true, data: sel(5) });
+    });
+
+    it('keeps showing the last data while the drawer closes', () => {
+        window.history.replaceState({}, '', '/products?product=5');
+        const { result, rerender } = renderHook(() =>
+            useDrawerParam('product', sel(5)),
+        );
+
+        expect(result.current.drawer.data).toEqual(sel(5));
+
+        window.history.replaceState({}, '', '/products');
+        rerender();
+
+        expect(result.current.drawer).toEqual({ open: false, data: sel(5) });
     });
 
     it('matches selected by a custom idOf', () => {

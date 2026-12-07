@@ -70,7 +70,7 @@ export default function ShowProduct({ product, stock, movements, can }: Props) {
         <>
             <Head title={product.name} />
 
-            <div className="space-y-8">
+            <div className="space-y-6">
                 <Heading
                     title={product.name}
                     description={`${product.sku} · ${product.category}`}
@@ -128,7 +128,7 @@ export default function ShowProduct({ product, stock, movements, can }: Props) {
                         </>
                     }
                 />
-                <div className="-mt-6 flex gap-2">
+                <div className="flex gap-2">
                     <StockStatusBadge status={stock.status} />
                     {!product.is_active && (
                         <Badge variant="secondary">Archived</Badge>

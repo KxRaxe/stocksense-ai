@@ -37,14 +37,17 @@ trait PresentsProductDrawer
     }
 
     /**
-     * @return array{product: array<string, mixed>, stock: array{on_hand: int, on_order: int, status: string}, can: array{manage: bool}}
+     * @return array{product: array<string, mixed>, stock: array{on_hand: int, on_order: int, status: string}, can: array{manage: bool, adjust: bool}}
      */
     protected function productDrawer(Product $product, User $user): array
     {
         return [
             'product' => $this->details($product),
             'stock' => $this->productStock($product),
-            'can' => ['manage' => $user->hasPermissionTo(Permission::ManageCatalog)],
+            'can' => [
+                'manage' => $user->hasPermissionTo(Permission::ManageCatalog),
+                'adjust' => $user->hasPermissionTo(Permission::AdjustStock),
+            ],
         ];
     }
 

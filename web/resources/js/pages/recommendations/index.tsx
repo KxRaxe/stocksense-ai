@@ -20,6 +20,7 @@ import {
 import { openOnPlainClick, useDrawerParam } from '@/hooks/use-drawer-param';
 import { formatNumber } from '@/lib/format';
 import { riskStyles } from '@/lib/replenishment';
+import { withQuery } from '@/lib/utils';
 import { index as forecastsIndex } from '@/routes/forecasts';
 import { index, refresh } from '@/routes/recommendations';
 import type {
@@ -131,28 +132,28 @@ export default function RecommendationsIndex({
             <Head title="Recommendations" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Recommendations"
-                        description="What to reorder, when, and why. These are suggestions: nothing is ordered for you, and every decision is recorded."
-                    />
-                    {can.decide && forecast && (
-                        <Button
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    refresh.url(),
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                            data-test="refresh-button"
-                        >
-                            <RefreshCw />
-                            Recalculate
-                        </Button>
-                    )}
-                </div>
+                <Heading
+                    title="Recommendations"
+                    description="What to reorder, when, and why. These are suggestions: nothing is ordered for you, and every decision is recorded."
+                    actions={
+                        can.decide && forecast ? (
+                            <Button
+                                variant="outline"
+                                onClick={() =>
+                                    router.post(
+                                        refresh.url(),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                                data-test="refresh-button"
+                            >
+                                <RefreshCw />
+                                Recalculate
+                            </Button>
+                        ) : undefined
+                    }
+                />
 
                 {forecast === null ? (
                     <div
@@ -261,12 +262,18 @@ export default function RecommendationsIndex({
                                             >
                                                 <TableCell className="pl-4 font-medium">
                                                     <Link
-                                                        href={index({
-                                                            query: {
+                                                        href={withQuery(
+                                                            index().url,
+                                                            {
+                                                                view: filters.view,
+                                                                risk: filters.risk,
+                                                                category:
+                                                                    filters.category,
+                                                                search: filters.search,
                                                                 recommendation:
                                                                     row.id,
                                                             },
-                                                        })}
+                                                        )}
                                                         onClick={openOnPlainClick(
                                                             () => open(row.id),
                                                         )}

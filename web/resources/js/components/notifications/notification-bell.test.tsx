@@ -34,6 +34,15 @@ function signedIn(shared: NotificationsShared | null) {
     inertia.bell = shared;
 }
 
+const renderBell = () =>
+    render(
+        <TooltipProvider>
+            <SidebarProvider>
+                <NotificationBell />
+            </SidebarProvider>
+        </TooltipProvider>,
+    );
+
 const bell = () => screen.getByTestId('notification-bell');
 
 describe('NotificationBell', () => {
@@ -45,7 +54,7 @@ describe('NotificationBell', () => {
     it('is not there when nobody is signed in', () => {
         signedIn(null);
 
-        const { container } = render(<NotificationBell />);
+        const { container } = renderBell();
 
         expect(container.textContent).toBe('');
     });
@@ -53,7 +62,7 @@ describe('NotificationBell', () => {
     it('shows no count when everything has been read', () => {
         signedIn({ unread: 0, recent: [makeNotification({ read: true })] });
 
-        render(<NotificationBell />);
+        renderBell();
 
         expect(screen.queryByTestId('unread-count')).toBeNull();
         expect(bell().getAttribute('aria-label')).toBe('Notifications');
@@ -62,7 +71,7 @@ describe('NotificationBell', () => {
     it('shows how many are unread, and says so to a screen reader', () => {
         signedIn({ unread: 3, recent: [] });
 
-        render(<NotificationBell />);
+        renderBell();
 
         expect(screen.getByTestId('unread-count').textContent).toBe('3');
         expect(bell().getAttribute('aria-label')).toBe(
@@ -73,7 +82,7 @@ describe('NotificationBell', () => {
     it('caps the count at 9+', () => {
         signedIn({ unread: 42, recent: [] });
 
-        render(<NotificationBell />);
+        renderBell();
 
         expect(screen.getByTestId('unread-count').textContent).toBe('9+');
         expect(bell().getAttribute('aria-label')).toBe(
@@ -96,7 +105,7 @@ describe('NotificationBell', () => {
             ],
         });
 
-        render(<NotificationBell />);
+        renderBell();
         await userEvent.setup().click(bell());
 
         const first = screen.getByTestId('notification-one');
@@ -115,7 +124,7 @@ describe('NotificationBell', () => {
     it('says when there is nothing yet', async () => {
         signedIn({ unread: 0, recent: [] });
 
-        render(<NotificationBell />);
+        renderBell();
         await userEvent.setup().click(bell());
 
         expect(screen.getByTestId('no-notifications').textContent).toBe(
@@ -126,7 +135,7 @@ describe('NotificationBell', () => {
     it('links to the full list', async () => {
         signedIn({ unread: 0, recent: [] });
 
-        render(<NotificationBell />);
+        renderBell();
         await userEvent.setup().click(bell());
 
         expect(
@@ -137,7 +146,7 @@ describe('NotificationBell', () => {
     it('marks everything read', async () => {
         signedIn({ unread: 2, recent: [makeNotification()] });
 
-        render(<NotificationBell />);
+        renderBell();
         await userEvent.setup().click(bell());
         await userEvent.setup().click(screen.getByTestId('mark-all-read'));
 
@@ -151,26 +160,9 @@ describe('NotificationBell', () => {
     it('offers no mark-all when there is nothing unread', async () => {
         signedIn({ unread: 0, recent: [makeNotification({ read: true })] });
 
-        render(<NotificationBell />);
+        renderBell();
         await userEvent.setup().click(bell());
 
         expect(screen.queryByTestId('mark-all-read')).toBeNull();
-    });
-
-    it('renders as a sidebar row with the same hooks and the count', () => {
-        signedIn({ unread: 3, recent: [] });
-
-        render(
-            <TooltipProvider>
-                <SidebarProvider>
-                    <NotificationBell variant="sidebar" />
-                </SidebarProvider>
-            </TooltipProvider>,
-        );
-
-        expect(bell().getAttribute('aria-label')).toBe(
-            'Notifications, 3 unread',
-        );
-        expect(screen.getByTestId('unread-count').textContent).toBe('3');
     });
 });

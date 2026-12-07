@@ -1,5 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { Expand, MoreHorizontal } from 'lucide-react';
+import {
+    RestockDialog,
+    StockCountDialog,
+} from '@/components/catalog/stock-dialogs';
 import StockStatusBadge from '@/components/catalog/stock-status-badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -51,7 +55,23 @@ export default function ProductDrawer({ data, open, onClose }: Props) {
                     </div>
                 ) : (
                     <div className="space-y-6 px-4 pb-6">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            {data.can.adjust && product.is_active && (
+                                <>
+                                    <RestockDialog
+                                        productId={product.id}
+                                        productName={product.name}
+                                        unit={product.unit}
+                                        onHand={data.stock.on_hand}
+                                    />
+                                    <StockCountDialog
+                                        productId={product.id}
+                                        productName={product.name}
+                                        unit={product.unit}
+                                        onHand={data.stock.on_hand}
+                                    />
+                                </>
+                            )}
                             {data.can.manage && (
                                 <Button asChild>
                                     <Link href={edit(product.id)}>Edit</Link>

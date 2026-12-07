@@ -11,7 +11,7 @@ export default function AppLogo() {
                 <AppLogoIcon className="size-5 fill-current" />
                 <span
                     aria-hidden="true"
-                    className="absolute -top-2 -right-2.5 rotate-12 rounded-sm border bg-muted px-0.5 font-mono text-[8px] leading-tight font-bold text-foreground group-data-[collapsible=icon]:hidden"
+                    className="absolute -top-2 -right-2.5 rounded-sm border bg-muted px-0.5 font-mono text-[8px] leading-tight font-bold text-foreground group-data-[collapsible=icon]:hidden"
                 >
                     AI
                 </span>

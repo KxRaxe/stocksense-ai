@@ -53,14 +53,20 @@ export function AppSidebar() {
 
             <SidebarGroup className="px-2 py-0">
                 <SidebarMenu>
-                    <NotificationBell variant="sidebar" />
+                    <NotificationBell />
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             asChild
                             isActive={isCurrentUrl(edit())}
                             tooltip={{ children: 'Settings' }}
                         >
-                            <Link href={edit()} prefetch>
+                            <Link
+                                href={edit()}
+                                prefetch
+                                aria-current={
+                                    isCurrentUrl(edit()) ? 'page' : undefined
+                                }
+                            >
                                 <Settings />
                                 <span>Settings</span>
                             </Link>

@@ -9,9 +9,13 @@ vi.mock('@inertiajs/react', () => ({
             {children}
         </a>
     ),
+    Form: ({ children }: any) =>
+        typeof children === 'function'
+            ? children({ processing: false, errors: {} })
+            : children,
 }));
 
-const data = (manage: boolean): Data => ({
+const data = (manage: boolean, adjust = false): Data => ({
     product: {
         id: 5,
         sku: 'CEM-50',
@@ -29,7 +33,7 @@ const data = (manage: boolean): Data => ({
         is_active: true,
     },
     stock: { on_hand: 3, on_order: 0, status: 'low' },
-    can: { manage },
+    can: { manage, adjust },
 });
 
 describe('ProductDrawer', () => {
@@ -52,6 +56,20 @@ describe('ProductDrawer', () => {
 
         rerender(<ProductDrawer data={data(false)} open onClose={() => {}} />);
         expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    });
+
+    it('shows Restock and Count stock only when the user can adjust stock', () => {
+        const { rerender } = render(
+            <ProductDrawer data={data(false, true)} open onClose={() => {}} />,
+        );
+        expect(screen.getByTestId('restock-button')).toBeTruthy();
+        expect(screen.getByTestId('count-button')).toBeTruthy();
+
+        rerender(
+            <ProductDrawer data={data(true, false)} open onClose={() => {}} />,
+        );
+        expect(screen.queryByTestId('restock-button')).toBeNull();
+        expect(screen.queryByTestId('count-button')).toBeNull();
     });
 
     it('links the expand icon to the full page', () => {

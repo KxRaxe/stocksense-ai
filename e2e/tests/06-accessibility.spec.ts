@@ -63,14 +63,16 @@ test.describe('the theme switch', () => {
         const html = page.locator('html');
         await expect(html).not.toHaveClass(/\bdark\b/);
 
-        await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+        await page.getByTestId('sidebar-menu-button').click();
+        await page.getByRole('menuitem', { name: 'Switch to dark mode' }).click();
         await expect(html).toHaveClass(/\bdark\b/);
 
         // A new page load (the cookie tells the server) keeps it dark, with no flash of light.
         await page.goto('/products');
         await expect(html).toHaveClass(/\bdark\b/);
 
-        await page.getByRole('button', { name: 'Switch to light mode' }).click();
+        await page.getByTestId('sidebar-menu-button').click();
+        await page.getByRole('menuitem', { name: 'Switch to light mode' }).click();
         await expect(html).not.toHaveClass(/\bdark\b/);
     });
 });
