@@ -52,9 +52,11 @@ services:
       app: { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/up >/dev/null 2>&1 || exit 1"]
-      interval: 10s
-      timeout: 3s
+      # /up boots Laravel over the Windows bind mount, which takes several seconds on slower machines.
+      interval: 15s
+      timeout: 15s
       retries: 10
+      start_period: 60s
 
   vite:
     <<: *php
@@ -77,8 +79,9 @@ services:
       app: { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "php artisan horizon:status | grep -qi running"]
-      interval: 15s
-      timeout: 10s
+      # Each check boots artisan over the bind mount: about 10 s even on a fast machine.
+      interval: 30s
+      timeout: 30s
       retries: 10
       start_period: 40s
 
