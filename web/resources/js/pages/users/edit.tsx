@@ -52,16 +52,16 @@ export default function EditUser({ user, roles, can }: Props) {
         <>
             <Head title={`Edit ${user.name}`} />
 
-            <div className="space-y-8">
-                <Heading
-                    title={user.name}
-                    description="Update this person's details and role."
-                    actions={
-                        !user.is_active && (
-                            <Badge variant="destructive">Deactivated</Badge>
-                        )
-                    }
-                />
+            <div className="space-y-8 p-4">
+                <div className="flex items-start justify-between gap-4">
+                    <Heading
+                        title={user.name}
+                        description="Update this person's details and role."
+                    />
+                    {!user.is_active && (
+                        <Badge variant="destructive">Deactivated</Badge>
+                    )}
+                </div>
 
                 <UserForm
                     action={update.form(user.id)}

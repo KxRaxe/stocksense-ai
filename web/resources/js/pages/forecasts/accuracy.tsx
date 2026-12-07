@@ -73,32 +73,31 @@ export default function ForecastAccuracy({
         <>
             <Head title="Forecast accuracy" />
 
-            <div className="space-y-8">
-                <Heading
-                    title="Forecast accuracy"
-                    description="How well the forecasts would have done on recent history, against two simple ways of guessing. A forecast earns its place only by beating them."
-                    actions={
-                        <>
-                            <GranularityTabs
-                                granularity={granularity}
-                                options={granularities}
-                                href={(value) =>
-                                    accuracy({ query: { granularity: value } })
-                                        .url
-                                }
-                            />
-                            <Button variant="outline" asChild>
-                                <Link href={index({ query: { granularity } })}>
-                                    Back to forecasts
-                                </Link>
-                            </Button>
-                        </>
-                    }
-                />
+            <div className="space-y-8 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Forecast accuracy"
+                        description="How well the forecasts would have done on recent history, against two simple ways of guessing. A forecast earns its place only by beating them."
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <GranularityTabs
+                            granularity={granularity}
+                            options={granularities}
+                            href={(value) =>
+                                accuracy({ query: { granularity: value } }).url
+                            }
+                        />
+                        <Button variant="outline" asChild>
+                            <Link href={index({ query: { granularity } })}>
+                                Back to forecasts
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
 
                 {run === null ? (
                     <div
-                        className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground"
+                        className="rounded-xl border-2 bg-card p-8 text-center text-sm text-muted-foreground shadow-brutal"
                         data-test="no-accuracy"
                     >
                         There is no {granularity}ly forecast to measure yet. Run
@@ -172,7 +171,7 @@ export default function ForecastAccuracy({
                             </Section>
                         ) : (
                             <div
-                                className="rounded-lg border bg-card p-6 text-sm text-muted-foreground"
+                                className="rounded-xl border-2 bg-card p-6 text-sm text-muted-foreground shadow-brutal"
                                 data-test="not-measured"
                             >
                                 Accuracy could not be measured for this run:

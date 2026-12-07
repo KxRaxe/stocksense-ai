@@ -2,7 +2,6 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 import { NotificationContent } from '@/components/notifications/notification-item';
 import { Button } from '@/components/ui/button';
-import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -14,8 +13,8 @@ import {
 import { index, open, readAll } from '@/routes/notifications';
 
 /**
- * The bell: how many notifications are unread, and the latest few. Shows
- * nothing when nobody is signed in. It is a row in the sidebar's lower group.
+ * The bell in the page header: how many notifications are unread, and the
+ * latest few. Shows nothing when nobody is signed in.
  */
 export function NotificationBell() {
     const { bell } = usePage().props;
@@ -25,28 +24,34 @@ export function NotificationBell() {
     }
 
     const { unread, recent } = bell;
-    const label =
-        unread > 0 ? `Notifications, ${unread} unread` : 'Notifications';
-    const count = unread > 9 ? '9+' : unread;
 
-    const menu = (
+    return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                    tooltip={{ children: 'Notifications' }}
-                    aria-label={label}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="relative"
+                    aria-label={
+                        unread > 0
+                            ? `Notifications, ${unread} unread`
+                            : 'Notifications'
+                    }
                     data-test="notification-bell"
                 >
                     <Bell />
-                    <span>Notifications</span>
-                </SidebarMenuButton>
+                    {unread > 0 && (
+                        <span
+                            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-ink bg-critical px-1 font-mono text-[10px] leading-none font-semibold text-ink"
+                            data-test="unread-count"
+                        >
+                            {unread > 9 ? '9+' : unread}
+                        </span>
+                    )}
+                </Button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent
-                align="end"
-                side="right"
-                className="w-80 max-w-[90vw]"
-            >
+            <DropdownMenuContent align="end" className="w-80 max-w-[90vw]">
                 <div className="flex items-center justify-between pr-1">
                     <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                     {unread > 0 && (
@@ -103,25 +108,5 @@ export function NotificationBell() {
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
-    );
-
-    return (
-        <SidebarMenuItem>
-            {menu}
-            {unread > 0 && (
-                <>
-                    <span
-                        className="pointer-events-none absolute top-1.5 right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-critical px-1.5 text-xs font-semibold text-critical-foreground tabular-nums group-data-[collapsible=icon]:hidden"
-                        data-test="unread-count"
-                    >
-                        {count}
-                    </span>
-                    <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full bg-critical group-data-[collapsible=icon]:block dark:bg-critical-foreground"
-                    />
-                </>
-            )}
-        </SidebarMenuItem>
     );
 }

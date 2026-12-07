@@ -69,22 +69,3 @@ export type StockMovementRow = {
     note: string | null;
     user: string | null;
 };
-
-/** What the product drawer shows, from `?product=<id>`. */
-export type ProductDrawer = {
-    product: ProductDetails;
-    stock: { on_hand: number; on_order: number; status: StockStatus };
-    can: { manage: boolean; adjust: boolean };
-};
-
-export type ProductStats = {
-    active: number;
-    archived: number;
-    categories: number;
-};
-
-export type InventoryStats = {
-    value: number;
-    at_risk: number;
-    on_order: number;
-};

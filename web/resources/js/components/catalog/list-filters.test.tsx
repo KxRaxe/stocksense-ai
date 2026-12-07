@@ -111,26 +111,6 @@ describe('ListFilters', () => {
         );
     });
 
-    it('keeps the status tab when searching without an extra dropdown', async () => {
-        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-
-        render(
-            <ListFilters
-                url="/products"
-                filters={{ search: '', category: null, status: 'archived' }}
-                categories={categories}
-            />,
-        );
-
-        await user.selectOptions(screen.getByLabelText('Category'), '5');
-
-        expect(get).toHaveBeenCalledWith(
-            '/products',
-            { category: '5', status: 'archived' },
-            expect.any(Object),
-        );
-    });
-
     it('starts from the filters it was given', () => {
         setup({ search: 'cement', category: 1, status: 'archived' });
 

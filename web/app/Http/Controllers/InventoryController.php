@@ -4,12 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\Permission;
 use App\Enums\StockStatus;
-use App\Http\Controllers\Concerns\PresentsProductDrawer;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Inventory\LocationContext;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,8 +17,6 @@ use Inertia\Response;
  */
 class InventoryController extends Controller
 {
-    use PresentsProductDrawer;
-
     public function __construct(private readonly LocationContext $locations) {}
 
     public function index(Request $request): Response
@@ -66,39 +62,9 @@ class InventoryController extends Controller
                 ->get(['id', 'name'])
                 ->map(fn (Category $category) => ['id' => $category->id, 'name' => $category->name])
                 ->all(),
-            'stats' => $this->stats($locationId),
             'can' => [
                 'adjust' => $request->user()->hasPermissionTo(Permission::AdjustStock),
             ],
-            'selected' => Inertia::optional(fn () => $this->selectedProductDrawer($request)),
         ]);
-    }
-
-    /**
-     * Stock-wide figures for the active catalogue at a location; filters never touch them.
-     *
-     * @return array{value: float, at_risk: int, on_order: int}
-     */
-    private function stats(int $locationId): array
-    {
-        $totals = DB::table('inventory_levels')
-            ->join('products', 'products.id', '=', 'inventory_levels.product_id')
-            ->where('products.is_active', true)
-            ->where('inventory_levels.location_id', $locationId)
-            ->selectRaw('coalesce(sum(products.unit_cost * inventory_levels.on_hand), 0) as value, coalesce(sum(inventory_levels.on_order), 0) as on_order')
-            ->first();
-
-        // Out of stock or at/below the reorder point: one count, not one per status.
-        $onHand = '(select coalesce(sum(on_hand), 0) from inventory_levels where inventory_levels.product_id = products.id and inventory_levels.location_id = ?)';
-        $atRisk = Product::query()
-            ->where('products.is_active', true)
-            ->whereRaw("{$onHand} <= 0 or (products.reorder_point_override is not null and {$onHand} <= products.reorder_point_override)", [$locationId, $locationId])
-            ->count();
-
-        return [
-            'value' => (float) $totals->value,
-            'at_risk' => $atRisk,
-            'on_order' => (int) $totals->on_order,
-        ];
     }
 }

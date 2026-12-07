@@ -59,7 +59,7 @@ function Stat({
     note?: string;
 }) {
     return (
-        <div className="rounded-lg border bg-card p-4">
+        <div className="rounded-xl border-2 bg-card p-4 shadow-brutal">
             <div className="text-sm text-muted-foreground">{label}</div>
             <div className="mt-1 text-2xl font-semibold tracking-tight">
                 {value}
@@ -91,36 +91,36 @@ export default function ProductForecast({
         <>
             <Head title={`Forecast: ${product.name}`} />
 
-            <div className="space-y-6">
-                <Heading
-                    title={product.name}
-                    description={`${product.sku} · ${product.category}${product.is_active ? '' : ' · archived'}`}
-                    actions={
-                        <>
-                            <GranularityTabs
-                                granularity={granularity}
-                                options={granularities}
-                                href={(value) =>
-                                    productForecast(product.id, {
-                                        query: { granularity: value },
-                                    }).url
-                                }
-                            />
-                            <Button variant="outline" asChild>
-                                <Link
-                                    href={index({ query: { granularity } })}
-                                    data-test="back-to-forecasts"
-                                >
-                                    All forecasts
-                                </Link>
-                            </Button>
-                        </>
-                    }
-                />
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title={product.name}
+                        description={`${product.sku} · ${product.category}${product.is_active ? '' : ' · archived'}`}
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <GranularityTabs
+                            granularity={granularity}
+                            options={granularities}
+                            href={(value) =>
+                                productForecast(product.id, {
+                                    query: { granularity: value },
+                                }).url
+                            }
+                        />
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={index({ query: { granularity } })}
+                                data-test="back-to-forecasts"
+                            >
+                                All forecasts
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
 
                 {run === null && (
                     <div
-                        className="rounded-lg border bg-card p-6 text-sm text-muted-foreground"
+                        className="rounded-xl border-2 bg-card p-6 text-sm text-muted-foreground shadow-brutal"
                         data-test="no-forecast"
                     >
                         There is no {granularity}ly forecast yet. Run one from
@@ -130,7 +130,7 @@ export default function ProductForecast({
 
                 {run !== null && forecast.length === 0 && (
                     <div
-                        className="rounded-lg border bg-card p-6 text-sm text-muted-foreground"
+                        className="rounded-xl border-2 bg-card p-6 text-sm text-muted-foreground shadow-brutal"
                         data-test="not-forecast"
                     >
                         This product is not in the latest {granularity}ly
@@ -141,7 +141,7 @@ export default function ProductForecast({
 
                 {lowConfidence && forecast.length > 0 && (
                     <div
-                        className="flex items-start gap-3 rounded-lg border bg-low p-4 text-sm text-low-foreground"
+                        className="flex items-start gap-3 rounded-xl border-2 border-ink bg-low p-4 text-sm text-ink shadow-brutal-sm dark:border-transparent"
                         role="alert"
                         data-test="low-confidence-warning"
                     >
@@ -200,7 +200,7 @@ export default function ProductForecast({
                             unit={product.unit}
                         />
 
-                        <div className="rounded-lg border bg-card">
+                        <div className="rounded-xl border-2 bg-card shadow-brutal">
                             <Table>
                                 <TableHeader>
                                     <TableRow>

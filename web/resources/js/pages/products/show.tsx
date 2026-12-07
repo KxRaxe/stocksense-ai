@@ -31,7 +31,7 @@ type Props = {
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-lg border bg-card p-4">
+        <div className="rounded-xl border-2 bg-card p-4 shadow-brutal">
             <div className="text-sm text-muted-foreground">{label}</div>
             <div className="mt-1 text-2xl font-semibold tracking-tight">
                 {value}
@@ -70,69 +70,72 @@ export default function ShowProduct({ product, stock, movements, can }: Props) {
         <>
             <Head title={product.name} />
 
-            <div className="space-y-6">
-                <Heading
-                    title={product.name}
-                    description={`${product.sku} · ${product.category}`}
-                    actions={
-                        <>
-                            {can.adjust && product.is_active && (
-                                <>
-                                    <RestockDialog
-                                        productId={product.id}
-                                        productName={product.name}
-                                        unit={product.unit}
-                                        onHand={stock.on_hand}
-                                    />
-                                    <StockCountDialog
-                                        productId={product.id}
-                                        productName={product.name}
-                                        unit={product.unit}
-                                        onHand={stock.on_hand}
-                                    />
-                                </>
+            <div className="space-y-8 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-2">
+                        <Heading
+                            title={product.name}
+                            description={`${product.sku} · ${product.category}`}
+                        />
+                        <div className="-mt-6 flex gap-2">
+                            <StockStatusBadge status={stock.status} />
+                            {!product.is_active && (
+                                <Badge variant="secondary">Archived</Badge>
                             )}
-                            {can.manage && (
-                                <>
-                                    <Button variant="outline" asChild>
-                                        <Link
-                                            href={edit(product.id)}
-                                            data-test="edit-product-button"
-                                        >
-                                            Edit
-                                        </Link>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                        {can.adjust && product.is_active && (
+                            <>
+                                <RestockDialog
+                                    productId={product.id}
+                                    productName={product.name}
+                                    unit={product.unit}
+                                    onHand={stock.on_hand}
+                                />
+                                <StockCountDialog
+                                    productId={product.id}
+                                    productName={product.name}
+                                    unit={product.unit}
+                                    onHand={stock.on_hand}
+                                />
+                            </>
+                        )}
+                        {can.manage && (
+                            <>
+                                <Button variant="outline" asChild>
+                                    <Link
+                                        href={edit(product.id)}
+                                        data-test="edit-product-button"
+                                    >
+                                        Edit
+                                    </Link>
+                                </Button>
+                                {product.is_active ? (
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setArchiving(true)}
+                                        data-test="archive-product-button"
+                                    >
+                                        Archive
                                     </Button>
-                                    {product.is_active ? (
-                                        <Button
-                                            variant="outline"
-                                            onClick={() => setArchiving(true)}
-                                            data-test="archive-product-button"
-                                        >
-                                            Archive
-                                        </Button>
-                                    ) : (
-                                        <Button
-                                            variant="outline"
-                                            onClick={() =>
-                                                toggleArchive(
-                                                    restore.url(product.id),
-                                                )
-                                            }
-                                            data-test="restore-product-button"
-                                        >
-                                            Restore
-                                        </Button>
-                                    )}
-                                </>
-                            )}
-                        </>
-                    }
-                />
-                <div className="flex gap-2">
-                    <StockStatusBadge status={stock.status} />
-                    {!product.is_active && (
-                        <Badge variant="secondary">Archived</Badge>
-                    )}
+                                ) : (
+                                    <Button
+                                        variant="outline"
+                                        onClick={() =>
+                                            toggleArchive(
+                                                restore.url(product.id),
+                                            )
+                                        }
+                                        data-test="restore-product-button"
+                                    >
+                                        Restore
+                                    </Button>
+                                )}
+                            </>
+                        )}
+                    </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -191,7 +194,7 @@ export default function ShowProduct({ product, stock, movements, can }: Props) {
                         title="Stock history"
                         description="The 25 most recent changes, newest first."
                     />
-                    <div className="rounded-lg border bg-card">
+                    <div className="rounded-xl border-2 bg-card shadow-brutal">
                         <Table>
                             <TableHeader>
                                 <TableRow>

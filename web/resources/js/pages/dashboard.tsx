@@ -35,7 +35,7 @@ function Panel({
 }) {
     return (
         <section
-            className="space-y-3 rounded-lg border bg-card p-4"
+            className="space-y-3 rounded-xl border-2 bg-card p-4 shadow-brutal"
             data-test={testId}
         >
             <div>
@@ -116,7 +116,7 @@ export default function Dashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Dashboard"
                     description={`How the shop is doing. Sales are for the last ${period.days} days, ${formatDate(period.from)} to ${formatDate(period.to)}.`}
@@ -124,7 +124,7 @@ export default function Dashboard({
 
                 {nothingToShow && (
                     <p
-                        className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground"
+                        className="rounded-xl border-2 bg-card p-8 text-center text-sm text-muted-foreground shadow-brutal"
                         data-test="nothing-to-show"
                     >
                         There is nothing for your account to show here yet. Ask
@@ -133,10 +133,7 @@ export default function Dashboard({
                     </p>
                 )}
 
-                <div
-                    className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-                    data-test="kpi-row"
-                >
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {sales && (
                         <KpiCard
                             label={`Sales, last ${period.days} days`}
@@ -199,7 +196,7 @@ export default function Dashboard({
 
                 {forecast?.stale && (
                     <p
-                        className="flex items-start gap-2 rounded-lg border bg-low p-3 text-sm text-low-foreground"
+                        className="flex items-start gap-2 rounded-xl border-2 border-ink bg-low p-3 text-sm text-ink shadow-brutal-sm dark:border-transparent"
                         data-test="stale-forecast"
                     >
                         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
@@ -208,28 +205,32 @@ export default function Dashboard({
                     </p>
                 )}
 
-                <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-                    <div className="min-w-0 space-y-4">
-                        {sales_trend && (
+                <div className="grid gap-4 lg:grid-cols-3">
+                    {sales_trend && (
+                        <div className="lg:col-span-2">
                             <Panel
                                 title="Sales by week"
                                 testId="panel-sales-trend"
                             >
                                 <SalesTrendChart weeks={sales_trend} />
                             </Panel>
-                        )}
+                        </div>
+                    )}
 
-                        {categories && (
-                            <Panel
-                                title="Where the sales come from"
-                                description={`Share of revenue by category, last ${period.days} days.`}
-                                testId="panel-categories"
-                            >
-                                <CategoryBreakdown categories={categories} />
-                            </Panel>
-                        )}
+                    {categories && (
+                        <Panel
+                            title="Where the sales come from"
+                            description={`Share of revenue by category, last ${period.days} days.`}
+                            testId="panel-categories"
+                        >
+                            <CategoryBreakdown categories={categories} />
+                        </Panel>
+                    )}
+                </div>
 
-                        {forecast && (
+                <div className="grid gap-4 lg:grid-cols-3">
+                    {forecast && (
+                        <div className="lg:col-span-2">
                             <Panel
                                 title="Units sold and expected"
                                 description="All products together, week by week."
@@ -267,43 +268,43 @@ export default function Dashboard({
                                     </p>
                                 )}
                             </Panel>
-                        )}
-                    </div>
+                        </div>
+                    )}
 
-                    <div className="min-w-0 space-y-4">
-                        {alerts && risk && (
-                            <Panel
-                                title="Needs attention"
-                                description="The most urgent products."
-                                testId="panel-alerts"
-                            >
-                                <AlertsList
-                                    alerts={alerts}
-                                    total={risk.needs_attention}
-                                />
-                            </Panel>
-                        )}
+                    {alerts && risk && (
+                        <Panel
+                            title="Order soon"
+                            description="The most urgent products."
+                            testId="panel-alerts"
+                        >
+                            <AlertsList
+                                alerts={alerts}
+                                total={risk.needs_attention}
+                            />
+                        </Panel>
+                    )}
+                </div>
 
-                        {top_movers && (
-                            <Panel
-                                title="Top sellers"
-                                description={`Most units sold in the last ${period.days} days.`}
-                                testId="panel-top-movers"
-                            >
-                                <MoversTable kind="top" rows={top_movers} />
-                            </Panel>
-                        )}
+                <div className="grid gap-4 lg:grid-cols-2">
+                    {top_movers && (
+                        <Panel
+                            title="Selling best"
+                            description={`Most units sold in the last ${period.days} days.`}
+                            testId="panel-top-movers"
+                        >
+                            <MoversTable kind="top" rows={top_movers} />
+                        </Panel>
+                    )}
 
-                        {slow_movers && (
-                            <Panel
-                                title="Selling slowest"
-                                description="In stock but barely selling: money sitting on the shelf."
-                                testId="panel-slow-movers"
-                            >
-                                <MoversTable kind="slow" rows={slow_movers} />
-                            </Panel>
-                        )}
-                    </div>
+                    {slow_movers && (
+                        <Panel
+                            title="Selling slowest"
+                            description="In stock but barely selling: money sitting on the shelf."
+                            testId="panel-slow-movers"
+                        >
+                            <MoversTable kind="slow" rows={slow_movers} />
+                        </Panel>
+                    )}
                 </div>
 
                 {forecast?.has_run && (

@@ -326,35 +326,3 @@ describe('refreshing', function () {
         Queue::assertPushed(GenerateRecommendationsJob::class);
     });
 });
-
-describe('the recommendation drawer prop', function () {
-    it('is left out of a normal visit', function () {
-        adviceForFive();
-        $id = Recommendation::query()->firstOrFail()->id;
-
-        $this->actingAs($this->manager)
-            ->get(route('recommendations.index', ['recommendation' => $id]))
-            ->assertInertia(fn ($page) => $page->missing('selected'));
-    });
-
-    it('carries the recommendation row on a partial reload', function () {
-        adviceForFive();
-        $recommendation = Recommendation::query()->whereHas('product', fn ($q) => $q->where('sku', 'HW-1'))->firstOrFail();
-
-        $this->actingAs($this->staff)
-            ->get(route('recommendations.index', ['recommendation' => $recommendation->id]))
-            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload
-                ->where('selected.id', $recommendation->id)
-                ->where('selected.product.name', 'Nails')
-                ->where('selected.risk', 'critical')));
-    });
-
-    it('is null for an unknown or missing id, still a 200', function (array $query) {
-        adviceForFive();
-
-        $this->actingAs($this->manager)
-            ->get(route('recommendations.index', $query))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload->where('selected', null)));
-    })->with([[['recommendation' => 999999]], [[]]]);
-});

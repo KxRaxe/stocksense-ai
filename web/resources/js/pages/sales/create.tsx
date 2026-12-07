@@ -14,7 +14,7 @@ export default function RecordSales({ products, today }: Props) {
         <>
             <Head title="Record sales" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Record sales"
                     description="Enter a day's sales. Each line takes that product off the shelf. For a lot of data, import a file instead."

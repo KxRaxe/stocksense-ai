@@ -8,7 +8,6 @@ import Pagination from '@/components/pagination';
 import SalesFilters from '@/components/sales/sales-filters';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { StatTile } from '@/components/ui/stat-tile';
 import {
     Table,
     TableBody,
@@ -52,59 +51,48 @@ export default function SalesIndex({ sales, filters, totals, can }: Props) {
         <>
             <Head title="Sales" />
 
-            <div className="space-y-6">
-                <Heading
-                    title="Sales"
-                    description="The sales history the forecasts learn from."
-                    actions={
-                        <>
-                            {can.import && (
-                                <Button variant="outline" asChild>
-                                    <Link
-                                        href={importCreate()}
-                                        data-test="import-sales-button"
-                                    >
-                                        <FileUp />
-                                        Import from a file
-                                    </Link>
-                                </Button>
-                            )}
-                            {can.enter && (
-                                <Button asChild data-test="record-sales-button">
-                                    <Link href={create()}>
-                                        <Plus />
-                                        Record sales
-                                    </Link>
-                                </Button>
-                            )}
-                        </>
-                    }
-                />
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Sales"
+                        description="The sales history the forecasts learn from."
+                    />
+                    <div className="flex gap-2">
+                        {can.import && (
+                            <Button variant="outline" asChild>
+                                <Link
+                                    href={importCreate()}
+                                    data-test="import-sales-button"
+                                >
+                                    <FileUp />
+                                    Import from a file
+                                </Link>
+                            </Button>
+                        )}
+                        {can.enter && (
+                            <Button asChild data-test="record-sales-button">
+                                <Link href={create()}>
+                                    <Plus />
+                                    Record sales
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
+                </div>
 
                 <SalesFilters url={index().url} filters={filters} />
 
-                <div
-                    className="grid gap-3 sm:grid-cols-3"
+                <p
+                    className="text-sm text-muted-foreground"
                     data-test="sales-totals"
                 >
-                    <StatTile
-                        label="Revenue"
-                        value={formatMoney(totals.revenue)}
-                        testId="kpi-revenue"
-                    />
-                    <StatTile
-                        label="Units"
-                        value={formatNumber(totals.units)}
-                        testId="kpi-units"
-                    />
-                    <StatTile
-                        label={totals.lines === 1 ? 'Line' : 'Lines'}
-                        value={formatNumber(totals.lines)}
-                        testId="kpi-lines"
-                    />
-                </div>
+                    {formatNumber(totals.lines)}{' '}
+                    {totals.lines === 1 ? 'line' : 'lines'} ·{' '}
+                    {formatNumber(totals.units)} units ·{' '}
+                    {formatMoney(totals.revenue)}
+                </p>
 
-                <div className="rounded-lg border bg-card">
+                <div className="rounded-xl border-2 bg-card shadow-brutal">
                     <Table>
                         <TableHeader>
                             <TableRow>

@@ -1,12 +1,9 @@
 <?php
 
-use App\Enums\Permission;
 use App\Enums\StockMovementType;
 use App\Models\Category;
-use App\Models\InventoryLevel;
 use App\Models\Location;
 use App\Models\Product;
-use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\Inventory\StockService;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -78,95 +75,3 @@ it('lets every role open it', function (string $role) {
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('inventory/index')->where('can.adjust', true));
 })->with(['owner', 'manager', 'inventoryStaff']);
-
-it('gives the inventory page stock stats, whatever the filters', function () {
-    StockMovement::query()->delete();
-    InventoryLevel::query()->delete();
-    Product::query()->delete();
-
-    $stock = app(StockService::class);
-    $fine = Product::factory()->reorderAt(5)->create(['unit_cost' => '2.50']);
-    $short = Product::factory()->reorderAt(5)->create(['unit_cost' => '1.00']);
-    Product::factory()->archived()->create(['unit_cost' => '100.00']);
-    $stock->openingStock($fine, 10);
-    $stock->openingStock($short, 4);
-    $stock->addOnOrder($short, 6);
-
-    $assert = fn ($page) => $page->where('stats.value', 29)->where('stats.at_risk', 1)->where('stats.on_order', 6);
-
-    $this->actingAs($this->user)->get(route('inventory.index'))->assertInertia($assert);
-    $this->actingAs($this->user)->get(route('inventory.index', ['stock' => 'ok', 'search' => 'zzz']))->assertInertia($assert);
-});
-
-it('ignores stock held at another location in the stats', function () {
-    StockMovement::query()->delete();
-    InventoryLevel::query()->delete();
-    Product::query()->delete();
-
-    $branch = Location::create(['name' => 'Branch', 'code' => 'BR3']);
-    $stock = app(StockService::class);
-    $short = Product::factory()->reorderAt(5)->create(['unit_cost' => '1.00']);
-    $stock->openingStock($short, 4);
-    $stock->record($short, StockMovementType::Restock, 500, location: $branch);
-    $stock->addOnOrder($short, 3);
-
-    $this->actingAs($this->user)
-        ->get(route('inventory.index'))
-        ->assertInertia(fn ($page) => $page->where('stats.value', 4)->where('stats.at_risk', 1)->where('stats.on_order', 3));
-});
-
-it('shows zero stats on an empty catalogue', function () {
-    StockMovement::query()->delete();
-    InventoryLevel::query()->delete();
-    Product::query()->delete();
-
-    $this->actingAs($this->user)
-        ->get(route('inventory.index'))
-        ->assertInertia(fn ($page) => $page->where('stats.value', 0)->where('stats.at_risk', 0)->where('stats.on_order', 0));
-});
-
-describe('the product drawer prop', function () {
-    it('is left out of a normal visit', function () {
-        test()->actingAs(test()->user)
-            ->get(route('inventory.index', ['product' => test()->low->id]))
-            ->assertInertia(fn ($page) => $page->missing('selected'));
-    });
-
-    it('carries the product and its stock on a partial reload', function () {
-        test()->actingAs(test()->user)
-            ->get(route('inventory.index', ['product' => test()->low->id]))
-            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload
-                ->where('selected.product.sku', test()->low->sku)
-                ->where('selected.stock.on_hand', 5)
-                ->where('selected.stock.status', 'low')
-                ->where('selected.can.manage', false)
-                ->where('selected.can.adjust', true)));
-    });
-
-    it('says the user cannot adjust stock without inventory.adjust', function () {
-        $user = User::factory()->create();
-        $user->givePermissionTo(Permission::ViewInventory, Permission::ViewCatalog);
-
-        $this->actingAs($user)
-            ->get(route('inventory.index', ['product' => test()->low->id]))
-            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload
-                ->where('selected.can.adjust', false)));
-    });
-
-    it('is null for an unknown product, still a 200', function () {
-        test()->actingAs(test()->user)
-            ->get(route('inventory.index', ['product' => 999999]))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload->where('selected', null)));
-    });
-
-    it('is null without catalog.view', function () {
-        $user = User::factory()->create();
-        $user->givePermissionTo(Permission::ViewInventory);
-
-        $this->actingAs($user)
-            ->get(route('inventory.index', ['product' => test()->low->id]))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page->reloadOnly('selected', fn ($reload) => $reload->where('selected', null)));
-    });
-});

@@ -14,6 +14,8 @@ export default function Notifications({ types, frequencies }: Props) {
         <>
             <Head title="Notification settings" />
 
+            <h1 className="sr-only">Notification settings</h1>
+
             <div className="space-y-6">
                 <Heading
                     variant="small"

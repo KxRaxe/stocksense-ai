@@ -1,13 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { FileUp, Plus, X } from 'lucide-react';
-import ProductDrawer from '@/components/catalog/product-drawer';
 import ListFilters from '@/components/catalog/list-filters';
 import Heading from '@/components/heading';
-import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { StatTile } from '@/components/ui/stat-tile';
 import {
     Table,
     TableBody,
@@ -16,18 +13,10 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { openOnPlainClick, useDrawerParam } from '@/hooks/use-drawer-param';
-import { formatMoney, formatNumber } from '@/lib/format';
-import { tabHref } from '@/lib/utils';
+import { formatMoney } from '@/lib/format';
 import { create, index, show } from '@/routes/products';
 import { create as importCreate } from '@/routes/products/imports';
-import type {
-    Option,
-    Paginated,
-    ProductDrawer as DrawerData,
-    ProductRow,
-    ProductStats,
-} from '@/types';
+import type { Option, Paginated, ProductRow } from '@/types';
 
 type Props = {
     products: Paginated<ProductRow>;
@@ -38,91 +27,60 @@ type Props = {
         import: number | null;
     };
     categories: Option[];
-    stats: ProductStats;
-    selected?: DrawerData | null;
     can: { manage: boolean };
 };
-
-const statusTabs = [
-    { key: 'all', label: 'All' },
-    { key: 'active', label: 'Active' },
-    { key: 'archived', label: 'Archived' },
-];
 
 export default function ProductsIndex({
     products,
     filters,
     categories,
-    stats,
-    selected,
     can,
 }: Props) {
-    const { open, close, drawer } = useDrawerParam('product', selected);
-
     return (
         <>
             <Head title="Products" />
 
-            <div className="space-y-6">
-                <Heading
-                    title="Products"
-                    description="Everything you sell. Open a product to see its stock history."
-                    actions={
-                        can.manage ? (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    asChild
-                                    data-test="import-products-button"
-                                >
-                                    <Link href={importCreate()}>
-                                        <FileUp />
-                                        Import from a file
-                                    </Link>
-                                </Button>
-                                <Button asChild data-test="new-product-button">
-                                    <Link href={create()}>
-                                        <Plus />
-                                        New product
-                                    </Link>
-                                </Button>
-                            </div>
-                        ) : undefined
-                    }
-                />
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <StatTile
-                        label="Active products"
-                        value={formatNumber(stats.active)}
-                        testId="kpi-active"
+            <div className="space-y-6 p-4">
+                <div className="flex items-start justify-between gap-4">
+                    <Heading
+                        title="Products"
+                        description="Everything you sell. Open a product to see its stock history."
                     />
-                    <StatTile
-                        label="Archived"
-                        value={formatNumber(stats.archived)}
-                        testId="kpi-archived"
-                    />
-                    <StatTile
-                        label="Categories"
-                        value={formatNumber(stats.categories)}
-                        testId="kpi-categories"
-                    />
+                    {can.manage && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                variant="outline"
+                                asChild
+                                data-test="import-products-button"
+                            >
+                                <Link href={importCreate()}>
+                                    <FileUp />
+                                    Import from a file
+                                </Link>
+                            </Button>
+                            <Button asChild data-test="new-product-button">
+                                <Link href={create()}>
+                                    <Plus />
+                                    New product
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
                 </div>
-
-                <LinkTabs
-                    label="Status"
-                    testPrefix="status-tab"
-                    current={filters.status}
-                    tabs={statusTabs.map((tab) => ({
-                        ...tab,
-                        href: tabHref(index().url, filters, 'status', tab.key),
-                    }))}
-                />
 
                 <ListFilters
                     url={index().url}
                     filters={filters}
                     categories={categories}
+                    extra={{
+                        name: 'status',
+                        label: 'Status',
+                        choices: [
+                            { value: 'active', label: 'Active' },
+                            { value: 'archived', label: 'Archived' },
+                            { value: 'all', label: 'All' },
+                        ],
+                    }}
                 />
 
                 {filters.import !== null && (
@@ -139,7 +97,7 @@ export default function ProductsIndex({
                     </div>
                 )}
 
-                <div className="rounded-lg border bg-card">
+                <div className="rounded-xl border-2 bg-card shadow-brutal">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -177,9 +135,6 @@ export default function ProductsIndex({
                                     <TableCell className="font-medium">
                                         <Link
                                             href={show(product.id)}
-                                            onClick={openOnPlainClick(() =>
-                                                open(product.id),
-                                            )}
                                             className="underline-offset-4 hover:underline"
                                         >
                                             {product.name}
@@ -213,12 +168,6 @@ export default function ProductsIndex({
 
                 <Pagination paginator={products} />
             </div>
-
-            <ProductDrawer
-                data={drawer.data}
-                open={drawer.open}
-                onClose={close}
-            />
         </>
     );
 }

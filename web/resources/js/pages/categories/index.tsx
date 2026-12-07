@@ -38,25 +38,23 @@ export default function CategoriesIndex({ categories, can }: Props) {
         <>
             <Head title="Categories" />
 
-            <div className="space-y-6">
-                <Heading
-                    title="Categories"
-                    description="Group products and set how much safety stock each group should hold."
-                    actions={
-                        <>
-                            {can.manage && (
-                                <Button asChild data-test="new-category-button">
-                                    <Link href={create()}>
-                                        <Plus />
-                                        New category
-                                    </Link>
-                                </Button>
-                            )}
-                        </>
-                    }
-                />
+            <div className="space-y-6 p-4">
+                <div className="flex items-start justify-between gap-4">
+                    <Heading
+                        title="Categories"
+                        description="Group products and set how much safety stock each group should hold."
+                    />
+                    {can.manage && (
+                        <Button asChild data-test="new-category-button">
+                            <Link href={create()}>
+                                <Plus />
+                                New category
+                            </Link>
+                        </Button>
+                    )}
+                </div>
 
-                <div className="rounded-lg border bg-card">
+                <div className="rounded-xl border-2 bg-card shadow-brutal">
                     <Table>
                         <TableHeader>
                             <TableRow>

@@ -28,31 +28,27 @@ export default function ReportShow({
         <>
             <Head title={report.title} />
 
-            <div className="space-y-6">
-                <Heading
-                    title={report.title}
-                    description={report.description}
-                    actions={
-                        <>
-                            {exports.map((link) => (
-                                <Button
-                                    key={link.format}
-                                    variant="outline"
-                                    asChild
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title={report.title}
+                        description={report.description}
+                    />
+                    <div className="flex flex-wrap gap-2">
+                        {exports.map((link) => (
+                            <Button key={link.format} variant="outline" asChild>
+                                <a
+                                    href={link.url}
+                                    download
+                                    data-test={`export-${link.format}`}
                                 >
-                                    <a
-                                        href={link.url}
-                                        download
-                                        data-test={`export-${link.format}`}
-                                    >
-                                        <Download />
-                                        {link.label}
-                                    </a>
-                                </Button>
-                            ))}
-                        </>
-                    }
-                />
+                                    <Download />
+                                    {link.label}
+                                </a>
+                            </Button>
+                        ))}
+                    </div>
+                </div>
 
                 {reports.length > 1 && (
                     <LinkTabs
@@ -94,7 +90,7 @@ export default function ReportShow({
                         {summary.map((item) => (
                             <div
                                 key={item.label}
-                                className="rounded-lg border bg-card p-3"
+                                className="rounded-xl border-2 bg-card p-3 shadow-brutal"
                             >
                                 <p className="text-xs text-muted-foreground">
                                     {item.label}

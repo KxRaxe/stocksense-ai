@@ -19,42 +19,42 @@ export default function NotificationsIndex({ notifications }: Props) {
         <>
             <Head title="Notifications" />
 
-            <div className="space-y-6">
-                <Heading
-                    title="Notifications"
-                    description="Alerts and summaries sent to you. You can choose which ones you get, and whether they also come by email."
-                    actions={
-                        <>
-                            {anyUnread && (
-                                <Button
-                                    variant="outline"
-                                    onClick={() =>
-                                        router.post(
-                                            readAll.url(),
-                                            {},
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                    data-test="mark-all-read"
-                                >
-                                    Mark all as read
-                                </Button>
-                            )}
-                            <Button variant="outline" asChild>
-                                <Link
-                                    href={editPreferences()}
-                                    data-test="notification-settings"
-                                >
-                                    Settings
-                                </Link>
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Notifications"
+                        description="Alerts and summaries sent to you. You can choose which ones you get, and whether they also come by email."
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                        {anyUnread && (
+                            <Button
+                                variant="outline"
+                                onClick={() =>
+                                    router.post(
+                                        readAll.url(),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                                data-test="mark-all-read"
+                            >
+                                Mark all as read
                             </Button>
-                        </>
-                    }
-                />
+                        )}
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={editPreferences()}
+                                data-test="notification-settings"
+                            >
+                                Settings
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
 
                 {notifications.data.length === 0 ? (
                     <div
-                        className="space-y-2 rounded-lg border bg-card p-8 text-center"
+                        className="space-y-2 rounded-xl border-2 bg-card p-8 text-center shadow-brutal"
                         data-test="no-notifications"
                     >
                         <Bell className="mx-auto size-8 text-muted-foreground" />
@@ -65,7 +65,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                         </p>
                     </div>
                 ) : (
-                    <ul className="divide-y divide-border/20 rounded-lg border bg-card">
+                    <ul className="divide-y divide-border/20 rounded-xl border-2 bg-card shadow-brutal">
                         {notifications.data.map((item) => (
                             <li
                                 key={item.id}

@@ -40,7 +40,7 @@ export default function CategoryBreakdown({
                             className="h-full rounded-full"
                             style={{
                                 width: `${Math.max(category.share, 1)}%`,
-                                background: 'var(--foreground)',
+                                background: 'var(--chart-1)',
                             }}
                             data-test="category-bar"
                         />

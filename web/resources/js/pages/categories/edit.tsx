@@ -9,7 +9,7 @@ export default function EditCategory({ category }: { category: CategoryRow }) {
         <>
             <Head title={`Edit ${category.name}`} />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title={category.name}
                     description={`${category.products_count} product${category.products_count === 1 ? '' : 's'} in this category.`}

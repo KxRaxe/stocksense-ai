@@ -10,18 +10,18 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+        <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background bg-grid p-6 md:p-10">
             <div className="absolute top-4 right-4">
                 <ThemeToggle />
             </div>
-            <div className="w-full max-w-sm rounded-lg border bg-card p-6 sm:p-8">
+            <div className="w-full max-w-sm rounded-2xl border-2 bg-card p-6 shadow-brutal-lg sm:p-8">
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
                         <Link
                             href={home()}
                             className="flex flex-col items-center gap-2 font-medium"
                         >
-                            <div className="mb-1 flex size-12 items-center justify-center rounded-lg border bg-primary text-primary-foreground">
+                            <div className="mb-1 flex size-12 items-center justify-center rounded-lg border-2 border-ink bg-primary text-primary-foreground shadow-brutal-sm dark:border-transparent">
                                 <AppLogoIcon className="size-7 fill-current" />
                             </div>
                             <span className="sr-only">{title}</span>
@@ -29,7 +29,7 @@ export default function AuthSimpleLayout({
 
                         <div className="space-y-2 text-center">
                             <h1 className="text-2xl font-bold tracking-tight">
-                                {title}
+                                <span className="highlight">{title}</span>
                             </h1>
                             <p className="text-center text-sm text-muted-foreground">
                                 {description}

@@ -65,7 +65,7 @@ function ChartTooltip({ active, payload }: TooltipProps) {
     }
 
     return (
-        <div className="rounded-lg border bg-card p-3 text-sm">
+        <div className="rounded-lg border-2 bg-card p-3 text-sm shadow-brutal-sm">
             <p className="font-medium">{formatDate(row.period)}</p>
             {row.band ? (
                 <p>
@@ -116,19 +116,11 @@ export default function ForecastChart({
                             tickFormatter={(value: string) =>
                                 periodLabel(value, granularity)
                             }
-                            tick={{
-                                fontSize: 12,
-                                fill: 'var(--muted-foreground)',
-                            }}
-                            stroke="var(--border)"
+                            tick={{ fontSize: 12 }}
                             minTickGap={24}
                         />
                         <YAxis
-                            tick={{
-                                fontSize: 12,
-                                fill: 'var(--muted-foreground)',
-                            }}
-                            stroke="var(--border)"
+                            tick={{ fontSize: 12 }}
                             width={44}
                             allowDecimals={false}
                         />
@@ -139,14 +131,14 @@ export default function ForecastChart({
                         <Area
                             dataKey="band"
                             stroke="none"
-                            fill="var(--muted-foreground)"
-                            fillOpacity={0.15}
+                            fill="var(--chart-2)"
+                            fillOpacity={0.2}
                             isAnimationActive={false}
                             connectNulls={false}
                         />
                         <Line
                             dataKey="actual"
-                            stroke="var(--foreground)"
+                            stroke="var(--chart-3)"
                             strokeWidth={2}
                             dot={false}
                             isAnimationActive={false}
@@ -154,7 +146,7 @@ export default function ForecastChart({
                         />
                         <Line
                             dataKey="forecast"
-                            stroke="var(--muted-foreground)"
+                            stroke="var(--chart-2)"
                             strokeWidth={2}
                             strokeDasharray="6 4"
                             dot={{ r: 3 }}
@@ -168,14 +160,14 @@ export default function ForecastChart({
                 <span className="flex items-center gap-2">
                     <span
                         className="inline-block h-0.5 w-5"
-                        style={{ background: 'var(--foreground)' }}
+                        style={{ background: 'var(--chart-3)' }}
                     />
                     Sold ({unit} per {granularity})
                 </span>
                 <span className="flex items-center gap-2">
                     <span
                         className="inline-block h-0.5 w-5 border-t-2 border-dashed"
-                        style={{ borderColor: 'var(--muted-foreground)' }}
+                        style={{ borderColor: 'var(--chart-2)' }}
                     />
                     Expected
                 </span>
@@ -183,7 +175,7 @@ export default function ForecastChart({
                     <span
                         className="inline-block h-3 w-5 rounded-sm"
                         style={{
-                            background: 'var(--muted-foreground)',
+                            background: 'var(--chart-2)',
                             opacity: 0.25,
                         }}
                     />

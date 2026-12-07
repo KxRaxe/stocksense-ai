@@ -9,7 +9,7 @@ export default function SystemSettings(props: SystemSettingsProps) {
         <>
             <Head title="System settings" />
 
-            <div className="max-w-3xl space-y-6">
+            <div className="max-w-3xl space-y-6 p-4">
                 <Heading
                     title="System settings"
                     description="How stock advice is worked out and when things run for the whole shop. Only the Owner can change these. Your own notification and account settings are under your name."

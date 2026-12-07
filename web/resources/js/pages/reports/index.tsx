@@ -23,7 +23,7 @@ export default function ReportsIndex({ reports }: ReportsIndexProps) {
         <>
             <Head title="Reports" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Reports"
                     description="Open a report on screen, or download it as an Excel file or a PDF."
@@ -37,7 +37,7 @@ export default function ReportsIndex({ reports }: ReportsIndexProps) {
                             <Link
                                 key={report.key}
                                 href={show(report.key)}
-                                className="space-y-2 rounded-lg border bg-card p-5 hover:bg-accent/20"
+                                className="press space-y-2 rounded-xl border-2 bg-card p-5 shadow-brutal hover:bg-accent/20"
                                 data-test={`report-${report.key}`}
                             >
                                 <div className="flex items-center gap-2">

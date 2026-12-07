@@ -1,11 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import ProductDrawer from '@/components/catalog/product-drawer';
 import ListFilters from '@/components/catalog/list-filters';
 import StockStatusBadge from '@/components/catalog/stock-status-badge';
 import Heading from '@/components/heading';
-import LinkTabs from '@/components/link-tabs';
 import Pagination from '@/components/pagination';
-import { StatTile } from '@/components/ui/stat-tile';
 import {
     Table,
     TableBody,
@@ -14,88 +11,49 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { openOnPlainClick, useDrawerParam } from '@/hooks/use-drawer-param';
-import { formatMoney, formatNumber } from '@/lib/format';
-import { tabHref } from '@/lib/utils';
+import { formatNumber } from '@/lib/format';
 import { index } from '@/routes/inventory';
 import { show } from '@/routes/products';
-import type {
-    InventoryStats,
-    Option,
-    Paginated,
-    ProductDrawer as DrawerData,
-    StockRow,
-} from '@/types';
+import type { Option, Paginated, StockRow } from '@/types';
 
 type Props = {
     products: Paginated<StockRow>;
     filters: { search: string; category: number | null; stock: string };
     categories: Option[];
-    stats: InventoryStats;
-    selected?: DrawerData | null;
 };
-
-const stockTabs = [
-    { key: 'all', label: 'All' },
-    { key: 'out_of_stock', label: 'Out of stock' },
-    { key: 'low', label: 'Low stock' },
-    { key: 'ok', label: 'In stock' },
-];
 
 export default function InventoryIndex({
     products,
     filters,
     categories,
-    stats,
-    selected,
 }: Props) {
-    const { open, close, drawer } = useDrawerParam('product', selected);
-
     return (
         <>
             <Head title="Inventory" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Inventory"
                     description="What is on hand for every active product. Open a product to record a delivery or a stock count."
-                />
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <StatTile
-                        label="Inventory value"
-                        value={formatMoney(stats.value)}
-                        testId="kpi-value"
-                    />
-                    <StatTile
-                        label="Need restocking"
-                        value={formatNumber(stats.at_risk)}
-                        testId="kpi-at-risk"
-                    />
-                    <StatTile
-                        label="On order"
-                        value={formatNumber(stats.on_order)}
-                        testId="kpi-on-order"
-                    />
-                </div>
-
-                <LinkTabs
-                    label="Stock level"
-                    testPrefix="stock-tab"
-                    current={filters.stock}
-                    tabs={stockTabs.map((tab) => ({
-                        ...tab,
-                        href: tabHref(index().url, filters, 'stock', tab.key),
-                    }))}
                 />
 
                 <ListFilters
                     url={index().url}
                     filters={filters}
                     categories={categories}
+                    extra={{
+                        name: 'stock',
+                        label: 'Stock level',
+                        choices: [
+                            { value: 'all', label: 'All stock levels' },
+                            { value: 'out_of_stock', label: 'Out of stock' },
+                            { value: 'low', label: 'Low stock' },
+                            { value: 'ok', label: 'In stock' },
+                        ],
+                    }}
                 />
 
-                <div className="rounded-lg border bg-card">
+                <div className="rounded-xl border-2 bg-card shadow-brutal">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -135,9 +93,6 @@ export default function InventoryIndex({
                                     <TableCell className="pl-4">
                                         <Link
                                             href={show(product.id)}
-                                            onClick={openOnPlainClick(() =>
-                                                open(product.id),
-                                            )}
                                             className="font-medium underline-offset-4 hover:underline"
                                         >
                                             {product.name}
@@ -181,12 +136,6 @@ export default function InventoryIndex({
 
                 <Pagination paginator={products} />
             </div>
-
-            <ProductDrawer
-                data={drawer.data}
-                open={drawer.open}
-                onClose={close}
-            />
         </>
     );
 }

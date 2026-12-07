@@ -55,7 +55,7 @@ export default function AuditLog({
         <>
             <Head title="Audit log" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Audit log"
                     description="Who did what, and when, newest first. Only the Owner can see this, and nothing here can be changed or deleted."
@@ -68,7 +68,7 @@ export default function AuditLog({
                     users={users}
                 />
 
-                <div className="overflow-x-auto rounded-lg border bg-card">
+                <div className="overflow-x-auto rounded-xl border-2 bg-card shadow-brutal">
                     <Table data-test="audit-table">
                         <TableHeader>
                             <TableRow>

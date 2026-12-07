@@ -63,7 +63,7 @@ function Summary({ run }: { run: ForecastRunSummary }) {
 
     return (
         <div
-            className="grid gap-4 rounded-lg border bg-card p-4 text-sm sm:grid-cols-2"
+            className="grid gap-4 rounded-xl border-2 bg-card p-4 text-sm shadow-brutal sm:grid-cols-2"
             data-test="run-summary"
         >
             <div className="space-y-1">
@@ -151,34 +151,34 @@ export default function ForecastsIndex({
         <>
             <Head title="Forecasts" />
 
-            <div className="space-y-6">
-                <Heading
-                    title="Forecasts"
-                    description="What each product is expected to sell, and how far to trust it. Forecasts are advice: nothing is ordered for you."
-                    actions={
-                        <>
-                            <GranularityTabs
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Forecasts"
+                        description="What each product is expected to sell, and how far to trust it. Forecasts are advice: nothing is ordered for you."
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <GranularityTabs
+                            granularity={granularity}
+                            options={granularities}
+                            href={(value) =>
+                                index({ query: { granularity: value } }).url
+                            }
+                        />
+                        {can.run && (
+                            <RunForecastButton
                                 granularity={granularity}
-                                options={granularities}
-                                href={(value) =>
-                                    index({ query: { granularity: value } }).url
-                                }
+                                disabled={activeRun !== null}
                             />
-                            {can.run && (
-                                <RunForecastButton
-                                    granularity={granularity}
-                                    disabled={activeRun !== null}
-                                />
-                            )}
-                        </>
-                    }
-                />
+                        )}
+                    </div>
+                </div>
 
                 <RunProgress activeRun={activeRun} granularity={granularity} />
 
                 {failure && !activeRun && (
                     <div
-                        className="rounded-lg border bg-critical p-4 text-sm text-critical-foreground"
+                        className="rounded-xl border-2 border-ink bg-critical p-4 text-sm text-ink shadow-brutal-sm dark:border-transparent"
                         role="alert"
                         data-test="run-failure"
                     >
@@ -192,7 +192,7 @@ export default function ForecastsIndex({
                 {run === null || products === null ? (
                     !activeRun && (
                         <div
-                            className="space-y-2 rounded-lg border bg-card p-8 text-center"
+                            className="space-y-2 rounded-xl border-2 bg-card p-8 text-center shadow-brutal"
                             data-test="no-forecast"
                         >
                             <LineChart className="mx-auto size-8 text-muted-foreground" />
@@ -217,7 +217,7 @@ export default function ForecastsIndex({
                             categories={categories}
                         />
 
-                        <div className="rounded-lg border bg-card">
+                        <div className="rounded-xl border-2 bg-card shadow-brutal">
                             <Table>
                                 <TableHeader>
                                     <TableRow>

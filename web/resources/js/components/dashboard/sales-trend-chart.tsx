@@ -29,7 +29,7 @@ function WeekTooltip({ active, payload }: TooltipProps) {
     }
 
     return (
-        <div className="rounded-lg border bg-card p-3 text-sm">
+        <div className="rounded-lg border-2 bg-card p-3 text-sm shadow-brutal-sm">
             <p className="font-medium">Week of {formatDate(week.period)}</p>
             <p>{formatMoney(week.revenue)}</p>
             <p className="text-muted-foreground">
@@ -59,19 +59,11 @@ export default function SalesTrendChart({ weeks }: { weeks: TrendWeek[] }) {
                             tickFormatter={(value: string) =>
                                 periodLabel(value, 'week')
                             }
-                            tick={{
-                                fontSize: 12,
-                                fill: 'var(--muted-foreground)',
-                            }}
-                            stroke="var(--border)"
+                            tick={{ fontSize: 12 }}
                             minTickGap={24}
                         />
                         <YAxis
-                            tick={{
-                                fontSize: 12,
-                                fill: 'var(--muted-foreground)',
-                            }}
-                            stroke="var(--border)"
+                            tick={{ fontSize: 12 }}
                             width={56}
                             tickFormatter={(value: number) =>
                                 formatMoneyCompact(value)
@@ -84,7 +76,7 @@ export default function SalesTrendChart({ weeks }: { weeks: TrendWeek[] }) {
                         />
                         <Bar
                             dataKey="revenue"
-                            fill="var(--foreground)"
+                            fill="var(--chart-1)"
                             radius={[3, 3, 0, 0]}
                             isAnimationActive={false}
                         />
