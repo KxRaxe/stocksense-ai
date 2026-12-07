@@ -55,7 +55,7 @@ export default function AuditLog({
         <>
             <Head title="Audit log" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading
                     title="Audit log"
                     description="Who did what, and when, newest first. Only the Owner can see this, and nothing here can be changed or deleted."

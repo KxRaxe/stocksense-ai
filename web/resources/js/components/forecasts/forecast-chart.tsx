@@ -116,11 +116,19 @@ export default function ForecastChart({
                             tickFormatter={(value: string) =>
                                 periodLabel(value, granularity)
                             }
-                            tick={{ fontSize: 12 }}
+                            tick={{
+                                fontSize: 12,
+                                fill: 'var(--muted-foreground)',
+                            }}
+                            stroke="var(--border)"
                             minTickGap={24}
                         />
                         <YAxis
-                            tick={{ fontSize: 12 }}
+                            tick={{
+                                fontSize: 12,
+                                fill: 'var(--muted-foreground)',
+                            }}
+                            stroke="var(--border)"
                             width={44}
                             allowDecimals={false}
                         />
@@ -131,14 +139,14 @@ export default function ForecastChart({
                         <Area
                             dataKey="band"
                             stroke="none"
-                            fill="var(--chart-2)"
-                            fillOpacity={0.2}
+                            fill="var(--muted-foreground)"
+                            fillOpacity={0.15}
                             isAnimationActive={false}
                             connectNulls={false}
                         />
                         <Line
                             dataKey="actual"
-                            stroke="var(--chart-3)"
+                            stroke="var(--foreground)"
                             strokeWidth={2}
                             dot={false}
                             isAnimationActive={false}
@@ -146,7 +154,7 @@ export default function ForecastChart({
                         />
                         <Line
                             dataKey="forecast"
-                            stroke="var(--chart-2)"
+                            stroke="var(--muted-foreground)"
                             strokeWidth={2}
                             strokeDasharray="6 4"
                             dot={{ r: 3 }}
@@ -160,14 +168,14 @@ export default function ForecastChart({
                 <span className="flex items-center gap-2">
                     <span
                         className="inline-block h-0.5 w-5"
-                        style={{ background: 'var(--chart-3)' }}
+                        style={{ background: 'var(--foreground)' }}
                     />
                     Sold ({unit} per {granularity})
                 </span>
                 <span className="flex items-center gap-2">
                     <span
                         className="inline-block h-0.5 w-5 border-t-2 border-dashed"
-                        style={{ borderColor: 'var(--chart-2)' }}
+                        style={{ borderColor: 'var(--muted-foreground)' }}
                     />
                     Expected
                 </span>
@@ -175,7 +183,7 @@ export default function ForecastChart({
                     <span
                         className="inline-block h-3 w-5 rounded-sm"
                         style={{
-                            background: 'var(--chart-2)',
+                            background: 'var(--muted-foreground)',
                             opacity: 0.25,
                         }}
                     />

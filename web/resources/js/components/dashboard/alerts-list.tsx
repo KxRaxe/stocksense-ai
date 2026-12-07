@@ -24,7 +24,7 @@ export default function AlertsList({ alerts, total }: Props) {
     return (
         <div className="space-y-3">
             <ul
-                className="divide-y divide-border/20 rounded-lg border bg-card"
+                className="divide-y divide-border rounded-lg border bg-card"
                 data-test="alerts"
             >
                 {alerts.map((alert) => (

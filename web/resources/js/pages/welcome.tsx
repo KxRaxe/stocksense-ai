@@ -177,7 +177,7 @@ function Section({
 }) {
     return (
         <section id={id} className="scroll-mt-20 py-14 sm:py-20">
-            <p className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+            <p className="text-sm font-medium text-muted-foreground">
                 {kicker}
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -205,7 +205,7 @@ export default function Welcome({ demo }: Props) {
                                 <AppLogoIcon className="size-5 fill-current" />
                                 <span
                                     aria-hidden="true"
-                                    className="absolute -top-2 -right-3 rotate-12 rounded-sm border bg-muted px-0.5 font-mono text-[8px] leading-tight font-bold text-foreground"
+                                    className="absolute -top-2 -right-3 rounded-sm border bg-muted px-0.5 text-[8px] leading-tight font-semibold text-foreground"
                                 >
                                     AI
                                 </span>
@@ -249,7 +249,7 @@ export default function Welcome({ demo }: Props) {
                 <main id="top" className="mx-auto max-w-6xl px-4">
                     <section className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr]">
                         <div>
-                            <span className="inline-block -rotate-2 rounded-md border bg-muted px-2 py-0.5 font-mono text-xs font-bold text-foreground uppercase">
+                            <span className="inline-block rounded-md border bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
                                 For small shops · AI-assisted
                             </span>
                             <h1 className="mt-5 text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl">
@@ -296,7 +296,7 @@ export default function Welcome({ demo }: Props) {
                         </div>
 
                         <div className="relative">
-                            <div className="rotate-1 overflow-hidden rounded-lg border bg-card">
+                            <div className="overflow-hidden rounded-lg border bg-card">
                                 <img
                                     src="/images/landing/dashboard-light.png"
                                     alt="The StockSense AI dashboard: sales for the last 30 days, stock value, 33 products needing ordering, a 16.3% typical forecast error, and weekly sales"
@@ -312,10 +312,10 @@ export default function Welcome({ demo }: Props) {
                                     height={800}
                                 />
                             </div>
-                            <span className="absolute -top-4 -left-3 -rotate-6 rounded-lg border bg-primary px-3 py-1 font-mono text-xs font-bold text-primary-foreground">
+                            <span className="absolute top-3 left-3 rounded-lg border bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
                                 XGBoost forecast
                             </span>
-                            <span className="absolute -right-2 -bottom-4 rotate-3 rounded-lg border bg-secondary px-3 py-1 font-mono text-xs font-bold text-foreground">
+                            <span className="absolute right-3 bottom-3 rounded-lg border bg-secondary px-3 py-1 text-xs font-medium text-foreground">
                                 Advice, not orders
                             </span>
                         </div>
@@ -360,7 +360,7 @@ export default function Welcome({ demo }: Props) {
                                     key={step.title}
                                     className="relative rounded-lg border bg-card p-6 pt-8"
                                 >
-                                    <span className="absolute -top-4 left-5 flex size-9 items-center justify-center rounded-lg border bg-muted font-mono text-lg font-bold text-foreground">
+                                    <span className="absolute -top-4 left-5 flex size-9 items-center justify-center rounded-lg border bg-muted text-lg font-semibold text-foreground">
                                         {index + 1}
                                     </span>
                                     <h3 className="text-lg font-bold">
@@ -477,7 +477,7 @@ export default function Welcome({ demo }: Props) {
                             {stack.map((item) => (
                                 <li
                                     key={item}
-                                    className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-semibold"
+                                    className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium"
                                 >
                                     {item}
                                 </li>

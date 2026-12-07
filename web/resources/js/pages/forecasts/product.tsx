@@ -91,32 +91,32 @@ export default function ProductForecast({
         <>
             <Head title={`Forecast: ${product.name}`} />
 
-            <div className="space-y-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title={product.name}
-                        description={`${product.sku} · ${product.category}${product.is_active ? '' : ' · archived'}`}
-                    />
-                    <div className="flex flex-wrap items-center gap-3">
-                        <GranularityTabs
-                            granularity={granularity}
-                            options={granularities}
-                            href={(value) =>
-                                productForecast(product.id, {
-                                    query: { granularity: value },
-                                }).url
-                            }
-                        />
-                        <Button variant="outline" asChild>
-                            <Link
-                                href={index({ query: { granularity } })}
-                                data-test="back-to-forecasts"
-                            >
-                                All forecasts
-                            </Link>
-                        </Button>
-                    </div>
-                </div>
+            <div className="space-y-6">
+                <Heading
+                    title={product.name}
+                    description={`${product.sku} · ${product.category}${product.is_active ? '' : ' · archived'}`}
+                    actions={
+                        <>
+                            <GranularityTabs
+                                granularity={granularity}
+                                options={granularities}
+                                href={(value) =>
+                                    productForecast(product.id, {
+                                        query: { granularity: value },
+                                    }).url
+                                }
+                            />
+                            <Button variant="outline" asChild>
+                                <Link
+                                    href={index({ query: { granularity } })}
+                                    data-test="back-to-forecasts"
+                                >
+                                    All forecasts
+                                </Link>
+                            </Button>
+                        </>
+                    }
+                />
 
                 {run === null && (
                     <div

@@ -73,27 +73,28 @@ export default function ForecastAccuracy({
         <>
             <Head title="Forecast accuracy" />
 
-            <div className="space-y-8 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Forecast accuracy"
-                        description="How well the forecasts would have done on recent history, against two simple ways of guessing. A forecast earns its place only by beating them."
-                    />
-                    <div className="flex flex-wrap items-center gap-3">
-                        <GranularityTabs
-                            granularity={granularity}
-                            options={granularities}
-                            href={(value) =>
-                                accuracy({ query: { granularity: value } }).url
-                            }
-                        />
-                        <Button variant="outline" asChild>
-                            <Link href={index({ query: { granularity } })}>
-                                Back to forecasts
-                            </Link>
-                        </Button>
-                    </div>
-                </div>
+            <div className="space-y-8">
+                <Heading
+                    title="Forecast accuracy"
+                    description="How well the forecasts would have done on recent history, against two simple ways of guessing. A forecast earns its place only by beating them."
+                    actions={
+                        <>
+                            <GranularityTabs
+                                granularity={granularity}
+                                options={granularities}
+                                href={(value) =>
+                                    accuracy({ query: { granularity: value } })
+                                        .url
+                                }
+                            />
+                            <Button variant="outline" asChild>
+                                <Link href={index({ query: { granularity } })}>
+                                    Back to forecasts
+                                </Link>
+                            </Button>
+                        </>
+                    }
+                />
 
                 {run === null ? (
                     <div

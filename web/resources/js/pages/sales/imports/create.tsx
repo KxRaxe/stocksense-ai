@@ -10,7 +10,7 @@ export default function UploadSalesFile(props: UploadImportProps) {
         <>
             <Head title="Upload a sales file" />
 
-            <div className="space-y-8 p-4">
+            <div className="space-y-8">
                 <Heading
                     title="Upload a sales file"
                     description="A CSV or Excel (.xlsx) file with one row per sale. You will check the columns before anything is imported."

@@ -19,19 +19,21 @@ export default function UsersIndex({ users }: { users: ManagedUser[] }) {
         <>
             <Head title="Users" />
 
-            <div className="space-y-6 p-4">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        title="Users"
-                        description="Create accounts, assign roles and deactivate people who no longer need access."
-                    />
-                    <Button asChild data-test="new-user-button">
-                        <Link href={create()}>
-                            <Plus />
-                            New user
-                        </Link>
-                    </Button>
-                </div>
+            <div className="space-y-6">
+                <Heading
+                    title="Users"
+                    description="Create accounts, assign roles and deactivate people who no longer need access."
+                    actions={
+                        <>
+                            <Button asChild data-test="new-user-button">
+                                <Link href={create()}>
+                                    <Plus />
+                                    New user
+                                </Link>
+                            </Button>
+                        </>
+                    }
+                />
 
                 <div className="rounded-lg border bg-card">
                     <Table>

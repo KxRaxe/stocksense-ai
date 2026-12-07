@@ -14,7 +14,7 @@ export default function EditProduct({ product, categories }: Props) {
         <>
             <Head title={`Edit ${product.name}`} />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading
                     title={product.name}
                     description="Stock levels are not edited here. Record a restock or a stock count from the product page."

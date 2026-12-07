@@ -12,7 +12,7 @@ export default function CreateCategory({
         <>
             <Head title="New category" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading title="New category" />
                 <CategoryForm
                     action={store.form()}

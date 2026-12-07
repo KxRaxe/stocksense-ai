@@ -23,7 +23,7 @@ export default function ReportsIndex({ reports }: ReportsIndexProps) {
         <>
             <Head title="Reports" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading
                     title="Reports"
                     description="Open a report on screen, or download it as an Excel file or a PDF."

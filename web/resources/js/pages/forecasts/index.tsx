@@ -151,28 +151,28 @@ export default function ForecastsIndex({
         <>
             <Head title="Forecasts" />
 
-            <div className="space-y-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Forecasts"
-                        description="What each product is expected to sell, and how far to trust it. Forecasts are advice: nothing is ordered for you."
-                    />
-                    <div className="flex flex-wrap items-center gap-3">
-                        <GranularityTabs
-                            granularity={granularity}
-                            options={granularities}
-                            href={(value) =>
-                                index({ query: { granularity: value } }).url
-                            }
-                        />
-                        {can.run && (
-                            <RunForecastButton
+            <div className="space-y-6">
+                <Heading
+                    title="Forecasts"
+                    description="What each product is expected to sell, and how far to trust it. Forecasts are advice: nothing is ordered for you."
+                    actions={
+                        <>
+                            <GranularityTabs
                                 granularity={granularity}
-                                disabled={activeRun !== null}
+                                options={granularities}
+                                href={(value) =>
+                                    index({ query: { granularity: value } }).url
+                                }
                             />
-                        )}
-                    </div>
-                </div>
+                            {can.run && (
+                                <RunForecastButton
+                                    granularity={granularity}
+                                    disabled={activeRun !== null}
+                                />
+                            )}
+                        </>
+                    }
+                />
 
                 <RunProgress activeRun={activeRun} granularity={granularity} />
 

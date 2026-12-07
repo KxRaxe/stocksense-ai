@@ -13,7 +13,7 @@ export default function CreateProduct({
         <>
             <Head title="New product" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading title="New product" />
                 <ProductForm
                     action={store.form()}

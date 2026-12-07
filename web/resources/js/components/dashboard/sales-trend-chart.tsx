@@ -59,11 +59,19 @@ export default function SalesTrendChart({ weeks }: { weeks: TrendWeek[] }) {
                             tickFormatter={(value: string) =>
                                 periodLabel(value, 'week')
                             }
-                            tick={{ fontSize: 12 }}
+                            tick={{
+                                fontSize: 12,
+                                fill: 'var(--muted-foreground)',
+                            }}
+                            stroke="var(--border)"
                             minTickGap={24}
                         />
                         <YAxis
-                            tick={{ fontSize: 12 }}
+                            tick={{
+                                fontSize: 12,
+                                fill: 'var(--muted-foreground)',
+                            }}
+                            stroke="var(--border)"
                             width={56}
                             tickFormatter={(value: number) =>
                                 formatMoneyCompact(value)
@@ -76,7 +84,7 @@ export default function SalesTrendChart({ weeks }: { weeks: TrendWeek[] }) {
                         />
                         <Bar
                             dataKey="revenue"
-                            fill="var(--chart-1)"
+                            fill="var(--foreground)"
                             radius={[3, 3, 0, 0]}
                             isAnimationActive={false}
                         />

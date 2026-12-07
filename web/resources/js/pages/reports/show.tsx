@@ -28,27 +28,31 @@ export default function ReportShow({
         <>
             <Head title={report.title} />
 
-            <div className="space-y-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title={report.title}
-                        description={report.description}
-                    />
-                    <div className="flex flex-wrap gap-2">
-                        {exports.map((link) => (
-                            <Button key={link.format} variant="outline" asChild>
-                                <a
-                                    href={link.url}
-                                    download
-                                    data-test={`export-${link.format}`}
+            <div className="space-y-6">
+                <Heading
+                    title={report.title}
+                    description={report.description}
+                    actions={
+                        <>
+                            {exports.map((link) => (
+                                <Button
+                                    key={link.format}
+                                    variant="outline"
+                                    asChild
                                 >
-                                    <Download />
-                                    {link.label}
-                                </a>
-                            </Button>
-                        ))}
-                    </div>
-                </div>
+                                    <a
+                                        href={link.url}
+                                        download
+                                        data-test={`export-${link.format}`}
+                                    >
+                                        <Download />
+                                        {link.label}
+                                    </a>
+                                </Button>
+                            ))}
+                        </>
+                    }
+                />
 
                 {reports.length > 1 && (
                     <LinkTabs

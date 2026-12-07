@@ -9,7 +9,7 @@ export default function CreateUser({ roles }: { roles: RoleOption[] }) {
         <>
             <Head title="New user" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6">
                 <Heading
                     title="New user"
                     description="We email them a link to choose their own password. The email does not contain any personal details."
